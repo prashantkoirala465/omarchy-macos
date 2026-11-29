@@ -21,8 +21,8 @@ How the pieces fit together, and where each one lives once installed.
 - 16 virtual workspaces in `global` mode, assigned to the built-in or external display.
 - Layout is Omarchy's dwindle (`bsp` + `split_by_aspect_ratio`): each new window halves the focused one
   along its longer side.
-- Window animations use Omarchy's Hyprland timing (`default/hypr/looknfeel.lua`): 0.3 s, easeOutQuint,
-  full refresh rate. Workspace switches aren't animated, as in Omarchy.
+- Window animations are off: Rift can only animate by resizing apps' windows every frame, which
+  flickers. The config has Omarchy's timing ready (0.3 s, easeOutQuint) if you set `animate = true`.
 - App rules send apps to their workspace and focus it (`focus = true`).
 - `run_on_start` subscribes to window and workspace events. They trigger the bar's `rift_update`
   event and `rift-autoback`.
