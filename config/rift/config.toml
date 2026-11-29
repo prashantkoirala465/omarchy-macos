@@ -1,0 +1,324 @@
+# ~/.config/rift/config.toml
+# omarchy-macos — Rift tiling with Omarchy-style workspaces, keybinds and app routing.
+#
+# Workspace index map (Rift uses 0-based indices in keybinds):
+#   0:"1"  1:"2"  2:"3"  3:"4"  4:"5"  5:"6"  6:"7"  7:"8"  8:"9"
+#   9:"B" 10:"E" 11:"M" 12:"N" 13:"P" 14:"T" 15:"V"
+
+[settings]
+# Snappy: no animations
+animate = false
+
+# Manage every Space automatically (Rift's default is opt-in per Space)
+default_disable = false
+
+# AeroSpace-like mouse behaviour: mouse follows focus, but focus does NOT follow mouse
+focus_follows_mouse = false
+mouse_follows_focus = true
+mouse_hides_on_focus = false
+
+auto_focus_blacklist = ["com.apple.Spotlight", "com.raycast.macos", "local.omacast"]
+# Push workspace/window changes to SketchyBar (event-driven, no polling)
+run_on_start = [
+  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args 'sketchybar --trigger rift_update'",
+  "rift-cli subscribe cli --event windows_changed --command sh --args -c --args 'sketchybar --trigger rift_update'",
+  # Omarchy-style: leave a workspace once its last window closes (see ~/.local/bin/rift-autoback)
+  "rift-cli subscribe cli --event windows_changed --command sh --args -c --args '$HOME/.local/bin/rift-autoback'",
+  "rift-cli subscribe cli --event workspace_changed --command sh --args -c --args '$HOME/.local/bin/rift-autoback'",
+]
+hot_reload = true
+
+[settings.layout]
+mode = "traditional" # i3-style tiles, like AeroSpace
+window_insertion_point = "next_to_selection"
+exit_fullscreen_on_move_focus = false
+
+[settings.layout.traditional]
+equalize_nodes = true
+
+[settings.layout.stack]
+stack_offset = 0.0 # accordion-padding = 0
+default_orientation = "perpendicular"
+
+# Gaps — same as AeroSpace
+[settings.layout.gaps.outer]
+top = 38 # 28px bar + 10px (Omarchy gaps_out)
+left = 10
+bottom = 10
+right = 10
+
+[settings.layout.gaps.inner]
+horizontal = 10
+vertical = 10
+
+[settings.ui.menu_bar]
+enabled = false # replaced by SketchyBar
+show_empty = false
+mode = "all"
+display_style = "label"
+active_label = "name"
+show_binding_mode = true
+show_fullscreen_indicator = false
+
+[settings.ui.stack_line]
+enabled = true
+
+[settings.gestures]
+enabled = true          # swipe between workspaces
+fingers = 4             # 4-finger horizontal swipe
+consume_dock_swipe = true   # Rift takes the swipe instead of macOS Spaces
+skip_empty = true       # only visit workspaces that have windows
+invert_horizontal_swipe = false
+haptics_enabled = true
+
+[settings.drag_drop]
+enabled = true
+modifier = "fn"
+action1 = "move"
+drop_action = "swap"
+
+# ============================================================
+# WORKSPACES
+# ============================================================
+[virtual_workspaces]
+# global = workspaces are pinned to displays (like workspace-to-monitor-force-assignment)
+mode = "global"
+enabled = true
+default_workspace_count = 16
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+workspace_auto_back_and_forth = false
+prevent_wrapping = false
+reapply_app_rules_on_title_change = false
+default_workspace = 0
+
+workspace_names = [
+  "1", "2", "3", "4", "5", "6", "7", "8", "9",
+  "B", "E", "M", "N", "P", "T", "V",
+]
+
+# Main monitor = laptop ("builtin"). Secondary = external monitor.
+# If your external monitor sits LEFT of the laptop, change "right" to "left".
+# With no external connected, these fall back to the laptop.
+workspace_rules = [
+  # Main (laptop)
+  { workspace = "1", display = "builtin" },
+  { workspace = "2", display = "builtin" },
+  { workspace = "3", display = "builtin" },
+  { workspace = "4", display = "builtin" },
+  { workspace = "5", display = "builtin" },
+  { workspace = "T", display = "builtin" },
+  { workspace = "P", display = "builtin" },
+  # Secondary (external)
+  { workspace = "B", display = "right" },
+  { workspace = "V", display = "right" },
+  { workspace = "6", display = "right" },
+  { workspace = "N", display = "right" },
+  # E, M, 7, 8, 9: unassigned / flexible
+]
+
+# ============================================================
+# SMART APP ROUTING (one rule per app — Rift picks a single rule per app_id)
+# ============================================================
+app_rules = [
+  # Bar panels (never tile)
+  { app_id = "local.barpanel", manage = false },
+  # --- T: Terminals ---
+  { app_id = "org.alacritty", workspace = "T", focus = true },
+  { app_id = "com.apple.Terminal", workspace = "T", focus = true },
+
+  # --- P: Dev tools ---
+  { app_id = "dev.zed.Zed", workspace = "P", focus = true },
+  { app_id = "com.usebruno.bruno", workspace = "P", focus = true },
+  { app_id = "com.sqlitebrowser.sqlitebrowser", workspace = "P", focus = true },
+  { app_id = "dev.kdrag0n.MacVirt", workspace = "P", focus = true },
+
+  # --- B: Browsers ---
+  { app_id = "com.google.Chrome", workspace = "B", focus = true },
+  { app_id = "com.apple.Safari", workspace = "B", focus = true },
+
+  # --- V: Visual / design ---
+  { app_id = "com.figma.Desktop", workspace = "V", focus = true },
+  { app_id = "com.apple.Photos", workspace = "V", focus = true },
+  { app_id = "com.apple.QuickTimePlayerX", workspace = "V", focus = true },
+  { app_id = "com.apple.PhotoBooth", workspace = "V", focus = true },
+  { app_id = "com.apple.ImagePlayground", workspace = "V", focus = true },
+  { app_id = "com.apple.VoiceMemos", workspace = "V", focus = true },
+
+  # --- 6: Documents ---
+  { app_id = "com.microsoft.Word", workspace = "6", focus = true },
+  { app_id = "com.microsoft.Excel", workspace = "6", focus = true },
+  { app_id = "com.google.Docs", workspace = "6", focus = true },
+  { app_id = "com.google.Sheets", workspace = "6", focus = true },
+  { app_id = "com.google.Slides", workspace = "6", focus = true },
+  { app_id = "com.apple.Preview", workspace = "6", focus = true },
+  { app_id = "com.apple.TextEdit", workspace = "6", focus = true },
+  { app_id = "com.google.DriveFS", workspace = "6", focus = true },
+
+  # --- N: Notes & productivity ---
+  { app_id = "com.apple.Notes", workspace = "N", focus = true },
+  { app_id = "com.apple.Stickies", workspace = "N", focus = true },
+  { app_id = "com.apple.shortcuts", workspace = "N", focus = true },
+  { app_id = "com.apple.freeform", workspace = "N", focus = true },
+
+  # --- M: Communication ---
+  { app_id = "net.whatsapp.WhatsApp", workspace = "M", focus = true },
+  { app_id = "com.hammerandchisel.discord", workspace = "M", focus = true },
+  { app_id = "com.apple.FaceTime", workspace = "M", focus = true },
+  { app_id = "com.apple.mail", workspace = "M", focus = true },
+  { app_id = "com.apple.MobileSMS", workspace = "M", focus = true },
+
+  # --- E: Media ---
+  { app_id = "com.apple.Music", workspace = "E", focus = true },
+  { app_id = "com.apple.podcasts", workspace = "E", focus = true },
+  { app_id = "com.apple.tv", workspace = "E", focus = true },
+  { app_id = "org.videolan.vlc", workspace = "E", focus = true },
+  { app_id = "com.apple.iBooksX", workspace = "E", focus = true },
+  { app_id = "com.apple.chess", workspace = "E", focus = true },
+
+  # --- 1: System & utilities (some floating) ---
+  { app_id = "com.apple.systempreferences", workspace = "1", floating = true },
+  { app_id = "com.apple.Passwords", workspace = "1", floating = true },
+  { app_id = "com.apple.calculator", workspace = "1", floating = true },
+  { app_id = "com.apple.AppStore", workspace = "1", focus = true },
+  { app_id = "com.apple.Dictionary", workspace = "1", focus = true },
+  { app_id = "com.apple.clock", workspace = "1", focus = true },
+  { app_id = "com.apple.FontBook", workspace = "1", focus = true },
+  { app_id = "com.apple.Automator", workspace = "1", focus = true },
+  { app_id = "com.apple.findmy", workspace = "1", focus = true },
+  { app_id = "com.apple.Home", workspace = "1", focus = true },
+  { app_id = "com.apple.ImageCaptureApp", workspace = "1", focus = true },
+  { app_id = "com.hegenberg.KeyboardCleanTool", workspace = "1", focus = true },
+  { app_id = "com.apple.Maps", workspace = "1", focus = true },
+  { app_id = "com.alienator88.Pearcleaner", workspace = "1", focus = true },
+  { app_id = "org.qbittorrent.qBittorrent", workspace = "1", focus = true },
+  { app_id = "com.apple.stocks", workspace = "1", focus = true },
+  { app_id = "cx.c3.theunarchiver", workspace = "1", focus = true },
+  { app_id = "com.apple.weather", workspace = "1", focus = true },
+  { app_id = "com.apple.tips", workspace = "1", focus = true },
+  { app_id = "com.apple.TimeMachine", workspace = "1", focus = true },
+]
+
+[modifier_combinations]
+comb1 = "Alt + Shift"
+
+# ============================================================
+# MAIN KEYBINDS (same as AeroSpace)
+# ============================================================
+[keys]
+# --- ⌘↩ new Alacritty window, ⌘⇧↩ new Chrome window ---
+"Meta + Enter" = { exec = ["/usr/bin/open", "-na", "Alacritty"] }
+"Meta + Shift + Enter" = { exec = ["/usr/bin/open", "-na", "Google Chrome", "--args", "--new-window"] }
+# fn+F1 / fn+F2: keyboard backlight down / up (plain F1/F2 keep screen brightness)
+"F1" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/barpanel kbd -"] }
+"F2" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/barpanel kbd +"] }
+"MetaRight + Y" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/barpanel toggle themes"] }   # theme picker
+
+# --- Hyper = RIGHT Command only (left ⌘ is untouched) ---
+# ⌘Space → OmaCast (registered by OmaCast itself; the installer turns off Spotlight's ⌘Space)
+"MetaRight + T" = { exec = ["/usr/bin/open", "-a", "Alacritty"] }
+"MetaRight + B" = { exec = ["/usr/bin/open", "-a", "Google Chrome"] }
+"MetaRight + Z" = { exec = ["/usr/bin/open", "-a", "Zed"] }
+"MetaRight + N" = { exec = ["/usr/bin/open", "-a", "Notes"] }
+"MetaRight + E" = { exec = ["/usr/bin/open", "-a", "Music"] }
+# Not installed yet — uncomment after installing:
+# "MetaRight + F" = { exec = ["/usr/bin/open", "-a", "Figma"] }
+# "MetaRight + M" = { exec = ["/usr/bin/open", "-a", "WhatsApp"] }
+# "MetaRight + D" = { exec = ["/usr/bin/open", "-a", "Discord"] }
+
+# --- Layout ---
+"Alt + Slash" = "toggle_orientation"
+"Alt + Comma" = "toggle_stack"
+
+# --- Focus (hjkl) ---
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+
+# --- Move windows ---
+"comb1 + H" = { move_node = "left" }
+"comb1 + J" = { move_node = "down" }
+"comb1 + K" = { move_node = "up" }
+"comb1 + L" = { move_node = "right" }
+
+# --- Workspaces ---
+"Alt + 1" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 0"] }
+"Alt + 2" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 1"] }
+"Alt + 3" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 2"] }
+"Alt + 4" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 3"] }
+"Alt + 5" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 4"] }
+"Alt + 6" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 5"] }
+"Alt + 7" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 6"] }
+"Alt + 8" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 7"] }
+"Alt + 9" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 8"] }
+"Alt + B" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 9"] }
+"Alt + E" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 10"] }
+"Alt + M" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 11"] }
+"Alt + N" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 12"] }
+"Alt + P" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 13"] }
+"Alt + T" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 14"] }
+"Alt + V" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-ws 15"] }
+
+# --- Move window to workspace ---
+"comb1 + 1" = { move_window_to_workspace = 0 }
+"comb1 + 2" = { move_window_to_workspace = 1 }
+"comb1 + 3" = { move_window_to_workspace = 2 }
+"comb1 + 4" = { move_window_to_workspace = 3 }
+"comb1 + 5" = { move_window_to_workspace = 4 }
+"comb1 + 6" = { move_window_to_workspace = 5 }
+"comb1 + 7" = { move_window_to_workspace = 6 }
+"comb1 + 8" = { move_window_to_workspace = 7 }
+"comb1 + 9" = { move_window_to_workspace = 8 }
+"comb1 + B" = { move_window_to_workspace = 9 }
+"comb1 + E" = { move_window_to_workspace = 10 }
+"comb1 + M" = { move_window_to_workspace = 11 }
+"comb1 + N" = { move_window_to_workspace = 12 }
+"comb1 + P" = { move_window_to_workspace = 13 }
+"comb1 + T" = { move_window_to_workspace = 14 }
+"comb1 + V" = { move_window_to_workspace = 15 }
+
+# --- Utilities ---
+"comb1 + F" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-fullscreen"] }
+# macOS's fullscreen shortcut (⌃⌘F) uses Rift's fullscreen instead: the window stays in its
+# workspace (like Omarchy), so 4-finger swipes still reach it. Native fullscreen made a separate
+# macOS Space that the workspace swipe can't get to.
+"Ctrl + Meta + F" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-fullscreen"] }
+"Alt + Tab" = "switch_to_last_workspace"
+"comb1 + Tab" = { move_workspace_to_display = { selector = "right", wrap_around = true } }
+"comb1 + Q" = "close_window"
+"comb1 + Space" = "toggle_window_floating"
+"comb1 + C" = "reload_config"
+
+# --- Modes ---
+"comb1 + Semicolon" = { binding_mode = "service" }
+"comb1 + R" = { binding_mode = "resize" }
+
+# Rift extra: toggle tiling on the current Space
+"Alt + Z" = "toggle_space_activated"
+
+# ============================================================
+# RESIZE MODE
+# ============================================================
+[binding_modes.resize]
+"H" = { resize_window_shrink = "horizontal" }
+"L" = { resize_window_grow = "horizontal" }
+"J" = { resize_window_grow = "vertical" }
+"K" = { resize_window_shrink = "vertical" }
+"B" = "balance"
+"Minus" = { resize_window_shrink = "smart" }
+"Equal" = { resize_window_grow = "smart" }
+"Enter" = { binding_mode = "default" }
+"Escape" = { binding_mode = "default" }
+
+# ============================================================
+# SERVICE MODE
+# ============================================================
+[binding_modes.service]
+"Escape" = ["reload_config", { binding_mode = "default" }]
+"R" = ["balance", { binding_mode = "default" }]
+"F" = ["toggle_window_floating", { binding_mode = "default" }]
+"Alt + Shift + H" = [{ join_window = "left" }, { binding_mode = "default" }]
+"Alt + Shift + J" = [{ join_window = "down" }, { binding_mode = "default" }]
+"Alt + Shift + K" = [{ join_window = "up" }, { binding_mode = "default" }]
+"Alt + Shift + L" = [{ join_window = "right" }, { binding_mode = "default" }]

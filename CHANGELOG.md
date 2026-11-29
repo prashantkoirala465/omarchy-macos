@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-29
+
+First public version of my setup.
+
+### Added
+- **Installer:** `install.sh` / `omarchy-macos install|update|doctor|restart|uninstall`.
+  Idempotent, backs up existing configs, installs everything into the home folder.
+- **Tiling:** Rift config with 16 Omarchy-style workspaces and app routing. Apps focus their
+  workspace on open. The installer leaves a workspace when its last window closes and skips empty
+  workspaces. Fullscreen stays in its workspace and hides the bar. 4-finger swipes move between
+  workspaces.
+- **Top bar:** SketchyBar in Omarchy's proportions, with workspaces, a clock, status icons, a
+  hover tray drawer, and the Omarchy menu on the logo.
+- **BarPanel:** native panels for the calendar, audio, Wi-Fi, Bluetooth, power, display, weather,
+  Now Playing (system-wide through media-control), Agents (Claude Code usage), the Omarchy menu
+  and the theme picker. Fn+F1/F2 control the keyboard backlight.
+- **OmaCast:** a port of oma-cast on ⌘Space with:
+  - apps, commands and frecency ranking
+  - calculator, and currency conversion to your local currency at daily rates
+  - clipboard history and the emoji picker
+  - the theme switcher and a color picker
+  - floating Markdown notes
+- **Themes:** 25 Omarchy themes. `theme set` recolors the terminal, bar, panels, launcher,
+  borders, btop, Neovim, Zed, macOS appearance and wallpaper, and Chrome.
+- **Window borders:** JankyBorders built from source with a fix for borders lingering in Mission
+  Control on macOS 27, using Omarchy's per-theme colors.
+
+[Unreleased]: https://github.com/prashantkoirala465/omarchy-macos/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/prashantkoirala465/omarchy-macos/releases/tag/v0.1.0

@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest something new, or something Omarchy does that this doesn't yet
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: omarchy
+    attributes:
+      label: How does Omarchy do it?
+      description: Links to the Omarchy source, manual page or a screenshot, if it exists there.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?

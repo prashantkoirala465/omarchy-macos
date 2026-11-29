@@ -1,0 +1,112 @@
+#!/bin/zsh
+# ~/.config/sketchybar/sketchybarrc — Omarchy (quattro) bar for Rift.
+# Proportions follow Omarchy's shell Style.qml at font base-size 13
+# (Omarchy default is 12 → bar 26, icon font 13, icon slot 27, workspace slot 20).
+# Panels (calendar, audio, network, bluetooth, power, display) are drawn by BarPanel
+# (~/.local/src/barpanel); `bp` is its instant command client.
+source "$CONFIG_DIR/colors.sh"
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+BP="$HOME/.local/bin/bp"
+H=28; ICON=14; BODY=13; SLOT=29; WS=24
+
+# Opaque: Omarchy's default is a clear bar over the wallpaper, but on macOS the hidden
+# menu bar would show through it when the mouse reaches the top edge.
+sketchybar --bar position=top height=$H color=$BG corner_radius=0 margin=0 y_offset=0 \
+                 padding_left=6 padding_right=6 shadow=off topmost=on sticky=on font_smoothing=on
+
+# No hover fills. The background is Omarchy's open-panel mark: a 2px accent line
+# 2px above the bar's bottom edge, shown by BarPanel while the item's panel is open.
+sketchybar --default updates=when_shown \
+  icon.font="$FONT:Regular:$ICON.0" label.font="$FONT:Regular:$BODY.0" \
+  icon.color=$FG label.color=$FG \
+  padding_left=0 padding_right=0 \
+  icon.padding_left=0 icon.padding_right=0 label.padding_left=0 label.padding_right=0 \
+  icon.width=$SLOT icon.align=center \
+  background.color=$ACCENT background.height=2 \
+  background.corner_radius=1 background.y_offset=-$(( H / 2 - 3 )) background.drawing=off
+
+# ================= LEFT: menu, workspaces =================
+sketchybar --add item logo left \
+           --set logo icon=$'' icon.font="omarchy:Regular:$ICON.0" label.drawing=off \
+                      click_script='[[ $BUTTON == right ]] && open -na Alacritty || '"$BP"' toggle menu'
+
+sketchybar --add event rift_update
+for i in {0..15}; do
+  sketchybar --add item space.$i left \
+             --set space.$i drawing=off icon.drawing=off label.width=$WS label.align=center \
+                            script="$PLUGIN_DIR/space.sh" click_script="$PLUGIN_DIR/space.sh click $i" \
+             --subscribe space.$i mouse.scrolled
+done
+sketchybar --add item workspaces left \
+           --set workspaces drawing=off updates=on script="$PLUGIN_DIR/workspaces.sh" \
+           --subscribe workspaces rift_update front_app_switched system_woke display_change
+
+# ================= CENTER: night light | clock =================
+# Night light: Omarchy indicator — always hidden until
+# you hover its spot (bright when on, 45% when off). Click to toggle.
+sketchybar --add item ind.night center \
+           --set ind.night icon=$'\U000f050e' icon.color=0x00000000 icon.width=$(( SLOT - 6 )) label.drawing=off \
+                           script="$PLUGIN_DIR/indicator.sh" \
+                           click_script="$BP night; sleep 0.25; NAME=ind.night SENDER=mouse.entered $PLUGIN_DIR/indicator.sh" \
+           --subscribe ind.night mouse.entered mouse.exited
+
+sketchybar --add item clock center \
+           --set clock icon.drawing=off label.padding_left=8 label.padding_right=8 \
+                       update_freq=10 script="$PLUGIN_DIR/clock.sh" \
+                       click_script='[[ $BUTTON == right ]] && '"$PLUGIN_DIR"'/clock.sh cycle || '"$BP"' toggle clock' \
+           --subscribe clock system_woke
+
+# ================= RIGHT: bluetooth, audio, network, monitor, power (added right-to-left) =================
+sketchybar --add item battery right \
+           --set battery label.drawing=off update_freq=120 script="$PLUGIN_DIR/battery.sh" \
+                         click_script='[[ $BUTTON == right ]] && '"$PLUGIN_DIR"'/battery.sh label || '"$BP"' toggle power' \
+           --subscribe battery power_source_change system_woke
+
+sketchybar --add item wifi right \
+           --set wifi label.drawing=off update_freq=30 script="$PLUGIN_DIR/wifi.sh" click_script="$BP toggle network" \
+           --subscribe wifi wifi_change system_woke
+
+sketchybar --add item volume right \
+           --set volume label.drawing=off script="$PLUGIN_DIR/volume.sh" \
+                        click_script='[[ $BUTTON == right ]] && osascript -e "set volume output muted (not (output muted of (get volume settings)))" || '"$BP"' toggle audio' \
+           --subscribe volume volume_change mouse.scrolled
+
+# Now playing (Omarchy plugin io.github.sumdahl.media): one icon, hidden when nothing plays.
+# Left/right click = panel, middle click = play/pause, scroll = previous/next.
+sketchybar --add item media right \
+           --set media drawing=off label.drawing=off \
+                       script='[[ $SENDER == mouse.scrolled ]] && { (( SCROLL_DELTA > 0 )) && '"$BP"' media previous || '"$BP"' media next; }' \
+                       click_script='[[ $BUTTON == other ]] && '"$BP"' media playpause || '"$BP"' toggle media' \
+           --subscribe media mouse.scrolled
+
+# Agents (Omarchy omarchy.agents): Claude Code / Codex usage. Left = panel, middle = refresh.
+sketchybar --add item agents right \
+           --set agents icon=$'\U000f16a3' label.drawing=off \
+                        click_script='[[ $BUTTON == other ]] && '"$BP"' agents refresh || '"$BP"' toggle agents'
+
+# ---- tray drawer (Omarchy Tray.qml): items in tray.conf hide behind the chevron, shown on hover
+sketchybar --add item display right \
+           --set display icon=$'\U000f0379' label.drawing=off \
+                         script='[[ $SENDER == mouse.scrolled ]] && { (( SCROLL_DELTA > 0 )) && '"$BP"' brightness + || '"$BP"' brightness -; } || '"$PLUGIN_DIR"'/tray.sh' \
+                         click_script="$BP toggle display" \
+           --subscribe display mouse.scrolled mouse.entered mouse.exited
+
+sketchybar --add item bluetooth right \
+           --set bluetooth icon=$'\U000f00af' label.drawing=off script="$PLUGIN_DIR/tray.sh" \
+                           click_script='[[ $BUTTON == right ]] && '"$BP"' btpower || '"$BP"' toggle bluetooth' \
+           --subscribe bluetooth mouse.entered mouse.exited
+
+sketchybar --add item tray right \
+           --set tray icon=$'\uf053' icon.font="$FONT:Regular:11.0" label.drawing=off \
+                      script="$PLUGIN_DIR/tray.sh" click_script="$PLUGIN_DIR/tray.sh click" \
+           --subscribe tray mouse.entered mouse.exited
+
+# Hide the bar while a Rift-fullscreen window is on screen (Omarchy behaviour)
+sketchybar --add item fullscreen left \
+           --set fullscreen drawing=off updates=on script="$PLUGIN_DIR/fullscreen.sh" \
+           --subscribe fullscreen rift_update front_app_switched space_change
+
+sketchybar --update
+sketchybar --trigger rift_update
+"$BP" refresh 2>/dev/null
+"$PLUGIN_DIR/tray.sh" init

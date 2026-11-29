@@ -1,0 +1,5 @@
+#!/bin/sh
+# Toggle Rift fullscreen on the focused window, then show/hide the bar to match.
+/opt/homebrew/bin/rift-cli execute window toggle-fullscreen >/dev/null
+sleep 0.1
+"$HOME/.config/sketchybar/plugins/fullscreen.sh"

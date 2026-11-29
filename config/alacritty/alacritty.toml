@@ -1,0 +1,54 @@
+[env]
+TERM = "xterm-256color"
+
+[window]
+padding.x = 10
+padding.y = 10
+decorations = "Buttonless"
+opacity = 0.8
+blur = true
+startup_mode = "Maximized"
+dynamic_title = true
+
+[scrolling]
+history = 50000
+multiplier = 3
+
+[font]
+normal.family = "JetBrainsMono Nerd Font"
+normal.style = "Regular"
+bold.family = "JetBrainsMono Nerd Font"
+bold.style = "Bold"
+italic.family = "JetBrainsMono Nerd Font"
+italic.style = "Italic"
+size = 14
+
+[bell]
+duration = 0
+
+[cursor]
+style.shape = "Block"
+style.blinking = "Off"
+vi_mode_style.shape = "Block"
+vi_mode_style.blinking = "Off"
+
+[selection]
+save_to_clipboard = true
+
+[general]
+import = ["~/.config/alacritty/themes/current.toml"]
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001b\r"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Command"
+action = "Copy"
+
+[[keyboard.bindings]]
+key = "V"
+mods = "Command"
+action = "Paste"

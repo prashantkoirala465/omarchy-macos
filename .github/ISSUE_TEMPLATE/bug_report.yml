@@ -1,0 +1,37 @@
+name: Bug report
+description: Something doesn't install, look or work right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots help a lot.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options: [Installer, Tiling (Rift), Top bar, Panels (BarPanel), Launcher (OmaCast), Themes, Window borders, Docs, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `omarchy-macos doctor`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac (`sw_vers -productVersion`, e.g. "27.2 on a MacBook Air M3")
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: e.g. `~/.local/state/omarchy-macos/build-*.log`, `/tmp/barpanel_$USER.err.log`. Remove anything personal.
+      render: text

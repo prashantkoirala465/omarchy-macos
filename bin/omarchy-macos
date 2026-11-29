@@ -1,0 +1,149 @@
+#!/bin/zsh
+# omarchy-macos — install, update, check and remove the Omarchy-style macOS setup.
+# https://github.com/prashantkoirala465/omarchy-macos
+setopt extended_glob null_glob
+OM_REPO="${OM_REPO:-$HOME/.local/share/omarchy-macos}"
+[[ -f $OM_REPO/install/lib.sh ]] || { print -u2 "omarchy-macos: repo not found at $OM_REPO"; exit 1; }
+source "$OM_REPO/install/lib.sh"
+source "$OM_REPO/install/steps.sh"
+
+usage() {
+  cat <<'EOF'
+omarchy-macos — Omarchy's look and workflow on macOS
+
+Usage:
+  omarchy-macos install [options]   install or repair everything
+  omarchy-macos update              pull the latest version and rebuild (keeps your configs)
+  omarchy-macos update --configs    …and also reset configs to the repo's (old ones backed up)
+  omarchy-macos doctor              check that every part is installed and running
+  omarchy-macos restart             restart Rift, the bar, panels, borders and OmaCast
+  omarchy-macos uninstall           remove it (your backups stay in ~/.local/state/omarchy-macos)
+  omarchy-macos version
+
+Install options:
+  -y, --yes            accept the default answer to every question
+  --theme <name>       theme to start with (default: tokyo-night; see `theme list`)
+  --with-apps          also install Google Chrome and Zed
+  --no-wallpapers      skip downloading the theme wallpapers (~70 MB)
+EOF
+}
+
+cmd_install() {
+  while (( $# )); do
+    case $1 in
+      -y|--yes) export OM_YES=1 ;;
+      --theme) export OM_THEME="$2"; shift ;;
+      --with-apps) export OM_WITH_APPS=1 ;;
+      --no-wallpapers) export OM_NO_WALLPAPERS=1 ;;
+      *) usage; exit 1 ;;
+    esac
+    shift
+  done
+  print -r -- "${_c_acc}${_c_bold}omarchy-macos${_c_off} $(cmd_version) — installing from ${OM_REPO/#$HOME/~}"
+  step_preflight
+  step_packages
+  step_build
+  step_files
+  step_configs
+  step_services
+  step_macos
+  step_theme
+  step_permissions
+  step_done
+}
+
+cmd_update() {
+  step "Updating omarchy-macos"
+  if [[ -d $OM_REPO/.git ]]; then
+    local before="$(git -C "$OM_REPO" rev-parse HEAD)"
+    git -C "$OM_REPO" pull --ff-only || die "git pull failed (local changes in $OM_REPO?)."
+    [[ $before == "$(git -C "$OM_REPO" rev-parse HEAD)" ]] && ok "already up to date" || ok "updated to $(cmd_version)"
+  fi
+  $BREW bundle --file="$OM_REPO/Brewfile" >/dev/null && ok "packages"
+  step_build
+  step_files
+  if [[ $1 == --configs ]]; then
+    step_configs
+  else
+    dim "configs left as they are (use: omarchy-macos update --configs)"
+  fi
+  step_services
+  "$OM_BIN/theme" set "$("$OM_BIN/theme" current)" >/dev/null && ok "theme re-applied"
+}
+
+cmd_doctor() {
+  step "Checking omarchy-macos"
+  local bad=0
+  check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else warn "$1 — $3"; bad=1; fi; }
+  check "Homebrew"                 "[[ -x $BREW ]]"                                   "run: omarchy-macos install"
+  check "Rift installed"           "have rift"                                        "brew install acsandmann/tap/rift"
+  check "Rift running"             "pgrep -x rift"                                    "rift service start (and allow Accessibility)"
+  check "SketchyBar running"       "pgrep -x sketchybar"                              "brew services start sketchybar"
+  check "BarPanel running"         "pgrep -f BarPanel.app"                            "omarchy-macos restart"
+  check "OmaCast running"          "pgrep -f OmaCast.app"                             "omarchy-macos restart"
+  check "Borders running"          "pgrep -x borders"                                 "omarchy-macos restart"
+  check "media-control"            "have media-control"                               "brew install media-control"
+  check "JetBrains Mono Nerd Font" "ls ~/Library/Fonts/JetBrainsMonoNerdFont* /Library/Fonts/JetBrainsMonoNerdFont*" "brew install --cask font-jetbrains-mono-nerd-font"
+  check "Omarchy logo font"        "[[ -f ~/Library/Fonts/omarchy.ttf ]]"             "omarchy-macos install"
+  check "Alacritty"                "[[ -d /Applications/Alacritty.app ]]"            "omarchy-macos install"
+  check "Themes"                   "[[ -f ~/.config/themes/tokyo-night/colors.toml ]]" "omarchy-macos install"
+  check "Current theme: $("$OM_BIN/theme" current 2>/dev/null)" "[[ -f ~/.local/state/theme/current ]]" "theme set tokyo-night"
+  check "~/.local/bin on PATH"     "[[ :\$PATH: == *:$OM_BIN:* ]]"                    "open a new terminal, or add it to ~/.zshrc"
+  check "Chrome theming (optional)" "[[ -x /usr/local/libexec/theme-chrome-policy ]]" "theme-setup-chrome"
+  (( bad )) && { print; info "Fix the items marked ! and run omarchy-macos doctor again."; return 1; }
+  print; ok "Everything looks good."
+}
+
+cmd_restart() {
+  step "Restarting"
+  rift service restart >/dev/null 2>&1 && ok "Rift"
+  $BREW services restart sketchybar >/dev/null 2>&1 && ok "SketchyBar"
+  local l
+  for l in local.barpanel local.omacast local.borders; do
+    launchctl kickstart -k "gui/$(id -u)/$l" 2>/dev/null && ok "${l#local.}"
+  done
+}
+
+cmd_uninstall() {
+  step "Uninstalling omarchy-macos"
+  ask "Remove omarchy-macos (apps, services, commands)? Your configs and backups are kept." n || exit 0
+  local l
+  for l in local.barpanel local.omacast local.borders; do
+    launchctl bootout "gui/$(id -u)/$l" 2>/dev/null
+    rm -f "$HOME/Library/LaunchAgents/$l.plist"
+  done
+  ok "services stopped"
+  rift service stop >/dev/null 2>&1; rift service uninstall >/dev/null 2>&1; ok "Rift service removed"
+  $BREW services stop sketchybar >/dev/null 2>&1; ok "SketchyBar stopped"
+  rm -rf "$HOME/Applications/BarPanel.app" "$HOME/Applications/OmaCast.app"
+  local f
+  for f in "$OM_REPO"/bin/*(.) borders barpanel omacast bp; do rm -f "$OM_BIN/${f:t}"; done
+  ok "apps and commands removed"
+  defaults write NSGlobalDomain _HIHideMenuBar -bool false
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null
+  ok "menu bar and Spotlight's ⌘Space restored"
+  if [[ -x /usr/local/libexec/theme-chrome-policy ]]; then
+    info "Chrome theming: remove with  sudo rm /usr/local/libexec/theme-chrome-policy /etc/sudoers.d/theme-chrome"
+  fi
+  info "Homebrew packages (rift, sketchybar, media-control…) were left installed: brew uninstall them if you like."
+  info "Configs in ~/.config and backups in ~/.local/state/omarchy-macos were kept."
+}
+
+cmd_version() {
+  local v="$(cat "$OM_REPO/VERSION" 2>/dev/null || echo dev)"
+  [[ -d $OM_REPO/.git ]] && v+=" ($(git -C "$OM_REPO" rev-parse --short HEAD 2>/dev/null))"
+  print -r -- "$v"
+}
+
+case $1 in
+  install)   shift; cmd_install "$@" ;;
+  update)    shift; cmd_update "$@" ;;
+  doctor)    cmd_doctor ;;
+  restart)   cmd_restart ;;
+  uninstall) cmd_uninstall ;;
+  version|-v|--version) cmd_version ;;
+  ""|help|-h|--help) usage ;;
+  *) usage; exit 1 ;;
+esac

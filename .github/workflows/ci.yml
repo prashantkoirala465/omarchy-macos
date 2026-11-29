@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          for f in install.sh bin/omarchy-macos bin/theme-setup-chrome install/*.sh config/sketchybar/sketchybarrc config/sketchybar/plugins/*.sh; do
+            zsh -n "$f" || exit 1
+          done
+          for f in bin/rift-ws bin/rift-fullscreen share/theme/*; do
+            sh -n "$f" || exit 1
+          done
+      - name: Python syntax
+        run: |
+          python3 -m py_compile bin/agent-usage
+          python3 - <<'PY'
+          import ast, pathlib
+          for f in ["bin/theme", "bin/rift-autoback"]:
+              ast.parse(pathlib.Path(f).read_text(), f)
+          PY
+      - name: Theme palettes parse
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys, tomllib
+          bad = 0
+          for f in sorted(pathlib.Path("themes").glob("*/colors.toml")):
+              c = tomllib.loads(f.read_text())
+              for k in ("background", "foreground"):
+                  if k not in c:
+                      print(f"{f}: missing {k}"); bad = 1
+          sys.exit(bad)
+          PY
+      - name: Plists
+        run: plutil -lint launchagents/*.plist
+      - name: No personal paths
+        run: |
+          ! grep -rIn --exclude-dir=.git -E '/Users/[a-z]' . | grep -v -E 'CONTRIBUTING.md|\.github/'
+
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build BarPanel
+        run: zsh src/barpanel/build.sh
+      - name: Build OmaCast
+        run: zsh src/omacast/build.sh
+      - name: Build patched JankyBorders
+        run: |
+          git clone --quiet https://github.com/FelixKratz/JankyBorders.git /tmp/jb
+          cd /tmp/jb
+          git reset --hard a7297ca
+          git -c user.name=ci -c user.email=ci@localhost am "$GITHUB_WORKSPACE/patches/jankyborders-mission-control.patch"
+          make

@@ -1,0 +1,13 @@
+#!/bin/zsh
+# One-time setup so `theme set` can recolor Chrome (needs your admin password once).
+# Installs a tiny root-owned helper that only accepts a #rrggbb color, and lets your
+# user run just that helper without a password.
+set -e
+src="$HOME/.local/share/theme/chrome-policy-helper"
+sudo install -d -o root -g wheel -m 755 /usr/local/libexec
+sudo install -o root -g wheel -m 755 "$src" /usr/local/libexec/theme-chrome-policy
+echo "$USER ALL=(root) NOPASSWD: /usr/local/libexec/theme-chrome-policy" | sudo tee /etc/sudoers.d/theme-chrome >/dev/null
+sudo chmod 440 /etc/sudoers.d/theme-chrome
+sudo visudo -cf /etc/sudoers.d/theme-chrome
+"$HOME/.local/bin/theme" set "$("$HOME/.local/bin/theme" current)"
+echo "Done. Chrome now follows your theme."

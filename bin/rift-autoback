@@ -1,0 +1,38 @@
+#!/usr/bin/python3 -I
+# Omarchy-style workspace behaviour for Rift: when the last window on the active workspace
+# closes (or moves away), go back to the most recently visited workspace that still has windows.
+# Run by Rift on workspace_changed / windows_changed (see run_on_start in config.toml).
+import json, os, subprocess, sys, time
+
+STATE = os.path.expanduser("~/.local/state/rift-autoback.json")
+CLI = "/opt/homebrew/bin/rift-cli"
+
+def q():
+    return json.loads(subprocess.run([CLI, "query", "workspaces"], capture_output=True, text=True).stdout or "[]")
+
+try:
+    st = json.load(open(STATE))
+except Exception:
+    st = {"history": [], "counts": {}}
+
+ws = q()
+active = next((w for w in ws if w.get("is_active")), None)
+if not active:
+    sys.exit(0)
+name = active["name"]
+counts = {w["name"]: w["window_count"] for w in ws}
+prev = st["counts"].get(name, 0)
+hist = [n for n in st["history"] if n != name] + [name]
+
+if active["window_count"] == 0 and prev > 0:
+    # the active workspace just became empty → back to the latest non-empty one
+    for n in reversed(hist[:-1]):
+        if counts.get(n, 0) > 0:
+            idx = next(i for i, w in enumerate(ws) if w["name"] == n)
+            subprocess.run([CLI, "execute", "workspace", "switch", str(idx)], capture_output=True)
+            hist = [h for h in hist if h != n] + [n]
+            break
+
+st = {"history": hist[-20:], "counts": counts}
+os.makedirs(os.path.dirname(STATE), exist_ok=True)
+json.dump(st, open(STATE, "w"))

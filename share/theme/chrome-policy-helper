@@ -1,0 +1,29 @@
+#!/bin/sh
+# Installed as /usr/local/libexec/theme-chrome-policy (root-owned).
+# Sets Chrome's managed BrowserThemeColor for the invoking user, like Omarchy's
+# omarchy-theme-set-browser-policy. Accepts only a #rrggbb color.
+set -e
+hex=$1
+printf '%s' "$hex" | /usr/bin/grep -Eq '^#[0-9A-Fa-f]{6}$' || { echo "usage: $0 '#rrggbb'" >&2; exit 2; }
+user=${SUDO_USER:?run via sudo}
+dir="/Library/Managed Preferences/$user"
+file="$dir/com.google.Chrome.plist"
+/bin/mkdir -p "$dir"
+tmp=$(/usr/bin/mktemp "$dir/.chrome.XXXXXX")
+cat > "$tmp" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>BrowserThemeColor</key>
+  <string>$hex</string>
+  <key>BrowserColorScheme</key>
+  <string>device</string>
+</dict>
+</plist>
+EOF
+/usr/sbin/chown root:wheel "$tmp"
+/bin/chmod 644 "$tmp"
+/bin/mv -f "$tmp" "$file"
+# make cfprefsd drop its cached copy so Chrome sees the new value
+/usr/bin/killall -u "$user" cfprefsd 2>/dev/null || true

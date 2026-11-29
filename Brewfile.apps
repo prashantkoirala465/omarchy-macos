@@ -1,0 +1,3 @@
+# omarchy-macos — optional apps the defaults are tuned for (`omarchy-macos install --with-apps`)
+cask "google-chrome"   # B workspace; recolored by themes after `theme-setup-chrome`
+cask "zed"             # P workspace; follows light/dark themes

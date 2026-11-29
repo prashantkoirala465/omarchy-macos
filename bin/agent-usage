@@ -1,0 +1,93 @@
+#!/usr/bin/python3 -I
+"""Claude Code usage collector for the bar's Agents panel (macOS take on Omarchy's
+omarchy-agent-usage-claude). Reads local transcripts only — no network, no credentials.
+Writes ~/.local/state/omarchy/agents/usage/claude.json. Per-file results are cached by
+mtime+size, so a refresh only re-reads transcripts that changed."""
+import json, os, glob, time, subprocess, datetime as dt
+from collections import defaultdict
+
+HOME = os.path.expanduser("~")
+ROOT = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR", os.path.join(HOME, ".claude")), "projects")
+OUT = os.path.join(HOME, ".local/state/omarchy/agents/usage/claude.json")
+CACHE = os.path.join(HOME, ".cache/agent-usage/claude-files.json")
+DAYS = 7
+
+def local_day(ts):
+    try:
+        return dt.datetime.fromisoformat(ts.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d")
+    except Exception:
+        return None
+
+def scan(path):
+    """-> {day: {tokens, prompts, sessions[], models{}}} for one transcript"""
+    days = defaultdict(lambda: {"tokens": 0, "prompts": 0, "sessions": set(), "models": defaultdict(int)})
+    seen = set()
+    with open(path, errors="ignore") as f:
+        for line in f:
+            if '"timestamp"' not in line: continue
+            try: d = json.loads(line)
+            except Exception: continue
+            day = local_day(d.get("timestamp") or "")
+            if not day: continue
+            m = d.get("message") if isinstance(d.get("message"), dict) else {}
+            t = d.get("type")
+            if t == "assistant" and isinstance(m.get("usage"), dict):
+                mid = m.get("id")
+                if mid in seen: continue
+                seen.add(mid)
+                u = m["usage"]
+                n = sum(int(u.get(k) or 0) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens"))
+                e = days[day]; e["tokens"] += n; e["models"][m.get("model") or "?"] += n
+                if d.get("sessionId"): e["sessions"].add(d["sessionId"])
+            elif t == "user" and isinstance(m.get("content"), str) and not d.get("isSidechain") and not d.get("isMeta"):
+                days[day]["prompts"] += 1
+                if d.get("sessionId"): days[day]["sessions"].add(d["sessionId"])
+    return {k: {"tokens": v["tokens"], "prompts": v["prompts"], "sessions": sorted(v["sessions"]), "models": dict(v["models"])}
+            for k, v in days.items()}
+
+def main():
+    now = time.time()
+    try: cache = json.load(open(CACHE))
+    except Exception: cache = {}
+    files = [p for p in glob.glob(os.path.join(ROOT, "**", "*.jsonl"), recursive=True)
+             if now - os.path.getmtime(p) < (DAYS + 1) * 86400]
+    newcache = {}
+    for p in files:
+        st = os.stat(p); key = f"{st.st_mtime_ns}:{st.st_size}"
+        c = cache.get(p)
+        newcache[p] = c if c and c.get("key") == key else {"key": key, "days": scan(p)}
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    json.dump(newcache, open(CACHE + ".tmp", "w")); os.replace(CACHE + ".tmp", CACHE)
+
+    today = dt.date.today()
+    wanted = [(today - dt.timedelta(days=i)).isoformat() for i in range(DAYS - 1, -1, -1)]
+    agg = {d: {"tokens": 0, "prompts": 0, "sessions": set(), "models": defaultdict(int)} for d in wanted}
+    for c in newcache.values():
+        for day, v in c["days"].items():
+            if day not in agg: continue
+            a = agg[day]; a["tokens"] += v["tokens"]; a["prompts"] += v["prompts"]; a["sessions"].update(v["sessions"])
+            for mdl, n in v["models"].items(): a["models"][mdl] += n
+    t = agg[wanted[-1]]
+    week_models = defaultdict(int)
+    for a in agg.values():
+        for mdl, n in a["models"].items(): week_models[mdl] += n
+    try:
+        running = len([l for l in subprocess.run(["/usr/bin/pgrep", "-x", "claude"], capture_output=True, text=True).stdout.split() if l])
+    except Exception:
+        running = 0
+    rec = {
+        "schemaVersion": 1, "id": "claude", "name": "Claude Code", "ready": True,
+        "updatedAt": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "usageStatusText": "", "running": running,
+        "todayPrompts": t["prompts"], "todaySessions": len(t["sessions"]), "todayTotalTokens": t["tokens"],
+        "todayTokensByModel": dict(t["models"]),
+        "recentDays": [{"date": d, "messageCount": agg[d]["tokens"], "prompts": agg[d]["prompts"]} for d in wanted],
+        "weekTokens": sum(a["tokens"] for a in agg.values()),
+        "weekPrompts": sum(a["prompts"] for a in agg.values()),
+        "weekSessions": len(set().union(*[a["sessions"] for a in agg.values()])),
+        "modelUsage": dict(sorted(week_models.items(), key=lambda kv: -kv[1])),
+    }
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(rec, open(OUT + ".tmp", "w"), indent=1); os.replace(OUT + ".tmp", OUT)
+
+main()
