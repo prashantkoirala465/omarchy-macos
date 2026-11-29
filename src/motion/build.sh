@@ -20,6 +20,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-# Ad-hoc signature (tied to this exact binary): after a rebuild, macOS asks for Screen Recording again.
-codesign --force --sign - "$APP" >/dev/null 2>&1
+# Signed with the local identity from make-identity.sh when it exists, so permissions survive
+# rebuilds; otherwise ad hoc (tied to this exact binary, so a rebuild asks for permissions again).
+ID="omarchy-macos local code signing"
+if security find-certificate -c "$ID" >/dev/null 2>&1; then
+  codesign --force --sign "$ID" "$APP"
+else
+  codesign --force --sign - "$APP" >/dev/null 2>&1
+fi
 echo "built $APP"

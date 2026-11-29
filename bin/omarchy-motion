@@ -7,6 +7,9 @@ plist="$HOME/Library/LaunchAgents/local.motion.plist"
 app="$HOME/Applications/Motion.app"
 case "${1:-status}" in
   on)
+    # a local signing identity keeps Motion's permissions across rebuilds (src/motion/make-identity.sh)
+    security find-certificate -c "omarchy-macos local code signing" >/dev/null 2>&1 || {
+      zsh "$OM_REPO/src/motion/make-identity.sh"; rm -rf "$app"; }
     [[ -x $app/Contents/MacOS/motion ]] || zsh "$OM_REPO/src/motion/build.sh"
     mkdir -p "${plist:h}"
     sed -e "s#__HOME__#$HOME#g" -e "s#__USER__#$USER#g" "$OM_REPO/src/motion/local.motion.plist" > "$plist"

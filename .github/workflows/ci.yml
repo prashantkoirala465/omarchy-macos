@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Shell syntax
         run: |
-          for f in install.sh bin/omarchy-macos bin/omarchy-dns bin/omarchy-motion bin/theme-setup-chrome install/*.sh config/omarchy-macos/prompt.zsh config/sketchybar/sketchybarrc config/sketchybar/plugins/*.sh; do
+          for f in install.sh bin/omarchy-macos bin/omarchy-dns bin/omarchy-motion src/motion/make-identity.sh bin/theme-setup-chrome install/*.sh config/omarchy-macos/prompt.zsh config/sketchybar/sketchybarrc config/sketchybar/plugins/*.sh; do
             zsh -n "$f" || exit 1
           done
           for f in bin/rift-ws bin/rift-fullscreen share/theme/*; do
