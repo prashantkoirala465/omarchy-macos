@@ -6,7 +6,8 @@ import SwiftUI
 // MARK: - Live levels
 //
 // Watches output volume, mute and display brightness however they change (keyboard keys, Control
-// Center, other apps), so open panels follow them and the OSD can show them. Volume is event-driven
+// Center, other apps), so open panels follow them. The OSD is only for things macOS shows no HUD
+// for (the keyboard backlight shortcut, scripts). Volume is event-driven
 // (CoreAudio property listeners); macOS has no public brightness notification, so brightness is
 // sampled twice a second (a DisplayServices read, microseconds).
 
@@ -60,18 +61,15 @@ final class Levels: ObservableObject {
     volume = v; muted = m
     guard osd, changed else { return }
     bar(["--trigger", "volume_change"])
-    if PanelController.shared.current != "audio" {
-      let pct = Int((v * 100).rounded())
-      OSD.shared.show(icon: m ? 0xEEE8 : OSD.volumeIcon(pct), percent: m ? 0 : pct)
-    }
+    // No OSD here: macOS shows its own volume HUD, which can't be turned off.
   }
 
+  // Only while the display panel is open (it's the only thing that shows brightness). No OSD:
+  // macOS shows its own brightness HUD.
   private func sampleBrightness() {
-    guard let b = Display.brightness, abs(b - brightness) > 0.004 else { return }
+    guard PanelController.shared.current == "display",
+          let b = Display.brightness, abs(b - brightness) > 0.004 else { return }
     brightness = b
-    if PanelController.shared.current != "display" {
-      OSD.shared.show(icon: 0xF0379, percent: Int((b * 100).rounded()))
-    }
   }
 }
 
