@@ -209,7 +209,9 @@ struct OPill: View {
     .padding(.horizontal, px(padX)).padding(.vertical, px(8))
     .frame(maxWidth: .infinity)
     .background(Rectangle().fill(color.opacity(hover ? 0.08 : (active ? 0.18 : 0.04))))
-    .overlay(Rectangle().strokeBorder(color.opacity(hover ? 0.25 : (active ? 0 : 0.4)), lineWidth: 1))
+    // Omarchy's bordered Button: a chosen pill keeps its normal border (α0.4) on top of the
+    // selected fill (α0.18); hover swaps in the hover-cursor border (α0.25).
+    .overlay(Rectangle().strokeBorder(color.opacity(hover ? 0.25 : 0.4), lineWidth: 1))
     .contentShape(Rectangle())
     .onHover { hover = $0 }
     .onTapGesture(perform: action)

@@ -103,8 +103,6 @@ final class WifiQR: ObservableObject {
   @Published var loading = false
   @Published var error: String?
   @Published var secured = false
-  @Published var password: String?
-  @Published var showPassword = false
   private var window: NSWindow?
   private var token = 0
 
@@ -112,12 +110,12 @@ final class WifiQR: ObservableObject {
   func show(demo: Bool = false) {
     token += 1
     let t = token
-    image = nil; error = nil; password = nil; showPassword = false; loading = false
+    image = nil; error = nil; loading = false
     present()
 
     if demo {
-      ssid = "Omarchy Guest"; secured = true; password = "correct-horse-battery"
-      image = Self.qr(Self.payload(ssid: ssid, security: "WPA", password: password!))
+      ssid = "Omarchy Guest"; secured = true
+      image = Self.qr(Self.payload(ssid: ssid, security: "WPA", password: "correct-horse-battery"))
       return
     }
     guard let iface = WiFi.iface, let name = iface.ssid(), !name.isEmpty else {
@@ -155,7 +153,6 @@ final class WifiQR: ObservableObject {
           guard t == self.token, self.window != nil else { return }
           self.loading = false
           if ok && !pw.isEmpty {
-            self.password = pw
             self.image = Self.qr(Self.payload(ssid: name, security: kind, password: pw))
           } else {
             self.error = "Couldn't read the Wi-Fi password from the keychain"
@@ -168,7 +165,7 @@ final class WifiQR: ObservableObject {
   func dismiss() {
     token += 1
     window?.orderOut(nil); window = nil
-    password = nil; image = nil
+    image = nil
   }
 
   private func present() {
@@ -248,14 +245,6 @@ struct WifiQRCard: View {
         }
         if m.image != nil {
           Text("Scan to join").font(T.font(12)).foregroundStyle(dimWhite)
-          if m.secured, let pw = m.password {
-            Text(m.showPassword ? pw : "Show password")
-              .font(T.font(12)).foregroundStyle(.white).opacity(m.showPassword ? 1 : 0.6)
-              .multilineTextAlignment(.center).frame(maxWidth: 320)
-              .textSelection(.enabled)
-              .onTapGesture { m.showPassword.toggle() }
-              .onHover { $0 ? NSCursor.pointingHand.push() : NSCursor.pop() }
-          }
         }
       }
       .contentShape(Rectangle()).onTapGesture {}
