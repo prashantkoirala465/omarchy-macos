@@ -47,6 +47,10 @@ How the pieces fit together, and where each one lives once installed.
   keyboard backlight and `render-wallpaper`.
 - **Media:** reads the system-wide Now Playing through `media-control`. Without it, it falls back to
   Music and Spotify over AppleScript.
+- **Network:** the DNS row runs `omarchy-dns` (a macOS port of Omarchy's command, using
+  `networksetup`). The share card builds the `WIFI:` QR code natively; the password comes from the
+  System keychain, which macOS asks you to unlock. `barpanel wifi-qr demo` shows it with a made-up
+  network, for screenshots.
 - **Agents:** reads `~/.local/state/omarchy/agents/usage/claude.json`, written by `agent-usage`
   from local Claude Code transcripts. It uses no network and no credentials.
 
@@ -82,7 +86,7 @@ How the pieces fit together, and where each one lives once installed.
 | Path | What |
 |---|---|
 | `~/.local/share/omarchy-macos` | this repo |
-| `~/.local/bin` | commands: `theme`, `omarchy-macos`, `rift-*`, `agent-usage`, `borders`, `bp`, `barpanel`, `omacast` |
+| `~/.local/bin` | commands: `theme`, `omarchy-macos`, `omarchy-dns`, `rift-*`, `agent-usage`, `borders`, `bp`, `barpanel`, `omacast` |
 | `~/Applications/BarPanel.app`, `OmaCast.app` | the native apps |
 | `~/.config/{rift,sketchybar,alacritty,borders,themes}`, `~/.config/starship.toml` | configs and themes |
 | `~/.config/omarchy-macos/prompt.zsh` | Starship init + Omarchy's blank line between commands (sourced from `~/.zshrc`) |

@@ -58,3 +58,16 @@ The logs are in `~/.local/state/omarchy-macos/build-*.log`. Update the Command L
 
 ## Still stuck?
 Open an issue with the output of `omarchy-macos doctor` and `sw_vers`.
+
+## DNS doesn't change
+
+`omarchy-dns` sets DNS on every Wi-Fi and Ethernet service with `networksetup`. Admin accounts can do
+that without a password; standard accounts get a password prompt. Check what's set with
+`omarchy-dns servers`, and go back to your router's DNS with `omarchy-dns DHCP`. A VPN or a profile
+that manages DNS overrides these settings.
+
+## The Wi-Fi QR code says it can't read the password
+
+The password is in the System keychain. Clicking the share button makes macOS ask you to allow
+access; if you click *Deny*, try again and allow it. Enterprise (802.1X) networks can't be shared with
+a QR code.

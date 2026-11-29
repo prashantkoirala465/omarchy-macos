@@ -78,7 +78,7 @@ native panel styled like Omarchy's:
 
 - **Calendar** with week numbers
 - **Audio:** output and input devices, volume
-- **Wi-Fi:** networks, join, live speed, ping
+- **Wi-Fi:** networks, join, live speed, ping, a DNS switcher (DHCP · Cloudflare · Google · Custom) and a QR code to share the network
 - **Bluetooth:** devices, connect
 - **Power:** battery health, time left, stay awake
 - **Display:** brightness, resolution, night light

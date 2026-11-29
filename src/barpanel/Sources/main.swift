@@ -345,6 +345,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let open { PanelController.shared.open(open) }
       case "media": if p.count > 1 { MediaModel.shared.action(p[1]) }
       case "agents": AgentsModel.shared.refresh()
+      case "wifi-qr": PanelController.shared.close(); WifiQR.shared.show(demo: p.count > 1 && p[1] == "demo")
       case "btpower": Bluetooth.setPower(!Bluetooth.powerOn); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { pushBluetooth() }
       default: break
       }

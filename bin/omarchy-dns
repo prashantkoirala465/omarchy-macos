@@ -1,0 +1,92 @@
+#!/bin/zsh
+# omarchy-dns: show or set the DNS provider. The macOS take on Omarchy's `omarchy-dns`.
+#
+#   omarchy-dns                          print the current provider (DHCP, Cloudflare, Google, AliDNS, Custom)
+#   omarchy-dns servers                  print the DNS servers in use
+#   omarchy-dns Cloudflare|Google|AliDNS|DHCP
+#   omarchy-dns Custom 9.9.9.9 149.112.112.112
+#
+# Applies to every Wi-Fi and Ethernet network service. Admin accounts can change DNS without a
+# password; otherwise macOS asks for one.
+emulate -L zsh
+set -eu
+
+# Network services backed by a real interface (Wi-Fi, Ethernet, USB/Thunderbolt LAN).
+services() {
+  /usr/sbin/networksetup -listnetworkserviceorder | /usr/bin/awk '
+    /^\([0-9*]+\) / { name = $0; sub(/^\([0-9*]+\) /, "", name); next }
+    /Device: en[0-9]+\)/ { print name }'
+}
+
+# The service whose setting we report: Wi-Fi if there is one, else the first.
+primary() {
+  local s first=""
+  for s in "${(@f)$(services)}"; do
+    [[ -z $first ]] && first=$s
+    [[ $(/usr/sbin/networksetup -getinfo "$s" 2>/dev/null) == *"Wi-Fi ID"* || $s == Wi-Fi ]] && { print -r -- "$s"; return; }
+  done
+  print -r -- "$first"
+}
+
+manual_servers() {
+  local out
+  out=$(/usr/sbin/networksetup -getdnsservers "$(primary)" 2>/dev/null) || return 0
+  [[ $out == There* ]] || print -r -- "$out"
+}
+
+current() {
+  local dns=" ${(f)$(manual_servers)} "
+  dns=${dns//$'\n'/ }
+  if [[ -z ${dns// /} ]]; then print DHCP
+  elif [[ $dns == *" 1.1.1.1 "* || $dns == *" 2606:4700:4700::1111 "* ]]; then print Cloudflare
+  elif [[ $dns == *" 8.8.8.8 "* || $dns == *" 2001:4860:4860::8888 "* ]]; then print Google
+  elif [[ $dns == *" 223.5.5.5 "* || $dns == *" 2400:3200::1 "* ]]; then print AliDNS
+  else print Custom
+  fi
+}
+
+# Run networksetup, asking for an admin password only if the plain call is refused.
+nsetup() {
+  /usr/sbin/networksetup "$@" >/dev/null 2>&1 && return 0
+  # Arguments go to AppleScript as argv and are quoted there, never spliced into the source.
+  /usr/bin/osascript -e 'on run argv' \
+    -e 'set c to "/usr/sbin/networksetup"' \
+    -e 'repeat with a in argv' -e 'set c to c & " " & quoted form of a' -e 'end repeat' \
+    -e 'do shell script c with administrator privileges' -e 'end run' -- "$@" >/dev/null
+}
+
+apply() {
+  local s ok=0
+  for s in "${(@f)$(services)}"; do
+    nsetup -setdnsservers "$s" "$@" && ok=1
+  done
+  (( ok )) || { print -u2 "Couldn't change DNS"; exit 1; }
+}
+
+valid_ip() {
+  [[ $1 =~ '^([0-9]{1,3}\.){3}[0-9]{1,3}$' ]] && return 0
+  [[ $1 =~ '^[0-9A-Fa-f:]+$' && $1 == *:* ]] && return 0
+  return 1
+}
+
+(( $# == 0 )) && { current; exit 0; }
+
+case ${1:l} in
+  servers)    out=$(manual_servers); [[ -n $out ]] && print -r -- "$out" || /usr/sbin/scutil --dns | /usr/bin/awk '/nameserver\[/ { print $3 }' | /usr/bin/sort -u ;;
+  cloudflare) apply 1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001 ;;
+  google)     apply 8.8.8.8 8.8.4.4 2001:4860:4860::8888 2001:4860:4860::8844 ;;
+  alidns)     apply 223.5.5.5 223.6.6.6 2400:3200::1 2400:3200:baba::1 ;;
+  dhcp)       apply Empty ;;
+  custom)
+    shift
+    servers=("$@")
+    if (( ${#servers} == 0 )) && [[ -t 0 ]]; then
+      print "Enter your DNS servers (space-separated, e.g. '192.168.1.1 1.1.1.1'):"
+      read -r line; servers=(${=line})
+    fi
+    (( ${#servers} )) || { print -u2 "No DNS servers given"; exit 1; }
+    for ip in $servers; do valid_ip "$ip" || { print -u2 "Not an IP address: $ip"; exit 1; }; done
+    apply "${servers[@]}"
+    ;;
+  *) print -u2 "usage: omarchy-dns [Cloudflare|Google|AliDNS|DHCP|Custom <servers…>|servers]"; exit 2 ;;
+esac

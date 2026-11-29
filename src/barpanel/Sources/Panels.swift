@@ -283,6 +283,12 @@ final class NetModel: ObservableObject {
   @Published var tx = "--"
   @Published var rxTotal = "--"
   @Published var txTotal = "--"
+  @Published var dns = ""
+  @Published var dnsServers = ""
+  @Published var dnsPending: String? = nil
+  @Published var dnsError: String? = nil
+  @Published var customOpen = false
+  @Published var customText = ""
   private var last: (rx: UInt64, tx: UInt64, t: Date)? = nil
   private var timer: Timer?
 
@@ -296,6 +302,7 @@ final class NetModel: ObservableObject {
 
   func refresh() {
     on = WiFi.powerOn; ssid = WiFi.ssid; ip = WiFi.ip; rssi = WiFi.rssi
+    loadDns()
     known = Set((WiFi.iface?.configuration()?.networkProfiles.array as? [CWNetworkProfile] ?? []).compactMap { $0.ssid })
     DispatchQueue.global().async {
       let r = WiFi.router
@@ -403,6 +410,10 @@ struct NetworkPanel: View {
             meta: "Not connected", rotating: connected ? netPhrases : nil) {
         HStack(spacing: px(8)) {
           if connected {
+            OIconButton(icon: 0xF0432, size: 17, help: "Share Wi-Fi (QR code)") {
+              PanelController.shared.close()
+              WifiQR.shared.show()
+            }
             OIconButton(icon: 0xF04C5, size: 19.5, help: "Run a speed test") {
               PanelController.shared.close()
               sh("open -na Alacritty --args -e sh -c 'networkQuality -v; echo; read -n 1 -s -p \"Press any key to close\"'")
@@ -432,6 +443,9 @@ struct NetworkPanel: View {
           }
         }
       }
+
+      OSeparator()
+      DNSSection(m: m)
 
       if m.on {
         OSeparator()

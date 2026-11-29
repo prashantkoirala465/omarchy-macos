@@ -112,10 +112,11 @@ struct OToggle: View {
     let h = px(mini ? 12 : 22), w = px(mini ? 23 : 42), k = px(mini ? 8 : 16), inset = px(mini ? 2 : 3)
     let pad = px(mini ? 3 : 6)
     ZStack(alignment: isOn ? .trailing : .leading) {
-      Rectangle().fill(T.fg.opacity(isOn ? 0.18 : 0.04))
-        .overlay(Rectangle().strokeBorder(T.fg.opacity(isOn ? 0 : 0.4), lineWidth: 1))
+      // on: track and knob take the theme's accent; off: Omarchy's outlined fg track
+      Rectangle().fill(isOn ? T.accent.opacity(0.22) : T.fg.opacity(0.04))
+        .overlay(Rectangle().strokeBorder(isOn ? T.accent.opacity(0.55) : T.fg.opacity(0.4), lineWidth: 1))
         .frame(width: w, height: h)
-      Rectangle().fill(isOn ? T.fg : T.darker(1.25)).frame(width: k, height: k).padding(inset)
+      Rectangle().fill(isOn ? T.accent : T.darker(1.25)).frame(width: k, height: k).padding(inset)
     }
     .animation(.timingCurve(0.33, 1, 0.68, 1, duration: 0.12), value: isOn)
     .padding(pad)
