@@ -26,7 +26,10 @@ if args.first == "kbd", args.count == 2 {
   let step: Float = 1.0 / 16
   let target: Float = args[1] == "+" ? cur + step : (args[1] == "-" ? cur - step : (Float(args[1]) ?? cur))
   _ = KBSetBrightness(target)
-  print(Int((KBGetBrightness() * 100).rounded()))
+  let pct = Int((KBGetBrightness() * 100).rounded())
+  print(pct)
+  DistributedNotificationCenter.default().postNotificationName(kCommand, object: "osd keyboard \(pct)",
+                                                               userInfo: nil, deliverImmediately: true)
   exit(0)
 }
 if args.first == "wifi-icon" {
@@ -313,6 +316,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     pushIndicators(); pushBluetooth(); pushBrightness(); PanelController.shared.warmCenters()
     MediaModel.shared.start()
     AgentsModel.shared.start()
+    Levels.shared.start()
     timers.append(Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in pushIndicators(); pushBluetooth(); pushBrightness(); PanelController.shared.warmCenters() })
     btNote = IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(btConnected(_:device:)))
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
@@ -349,6 +353,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let open { PanelController.shared.open(open) }
       case "media": if p.count > 1 { MediaModel.shared.action(p[1]) }
       case "agents": AgentsModel.shared.refresh()
+      case "osd":   // osd <icon: volume|brightness|keyboard|mic|0xGLYPH> <percent>  (like `omarchy osd -i … -p …`)
+        if p.count > 2, let pct = Int(p[2]) {
+          let named: [String: UInt32] = ["brightness": 0xF0379, "display": 0xF0379, "keyboard": 0xF030C,
+                                         "mic": 0xF036C, "microphone": 0xF036C, "muted": 0xEEE8]
+          let icon = p[1] == "volume" ? OSD.volumeIcon(pct) : (named[p[1]] ?? UInt32(p[1].replacingOccurrences(of: "0x", with: ""), radix: 16) ?? 0xF028)
+          OSD.shared.show(icon: icon, percent: pct)
+        }
       case "speedtest": PanelController.shared.close(); SpeedTest.shared.show()
       case "wifi-qr": PanelController.shared.close(); WifiQR.shared.show(demo: p.count > 1 && p[1] == "demo")
       case "btpower": Bluetooth.setPower(!Bluetooth.powerOn); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { pushBluetooth() }

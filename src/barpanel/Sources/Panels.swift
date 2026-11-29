@@ -234,6 +234,9 @@ struct AudioPanel: View {
       VStack(alignment: .leading, spacing: px(6)) {
         OSection("OUTPUT", value: "\(Int((vol * 100).rounded()))%", dimmed: muted)
         OSlider(value: $vol, dimmed: muted) { v in Audio.setVolume(v, input: false); push() }
+          // follow changes made elsewhere (keyboard keys, Control Center) while the panel is open
+          .onReceive(Levels.shared.$volume) { v in if abs(v - vol) > 0.004 { vol = v }; outID = Audio.defaultDevice(input: false) }
+          .onReceive(Levels.shared.$muted) { m in if m != muted { muted = m } }
         ForEach(outs) { d in device(d, glyph: outGlyph(d), current: d.id == outID) {
           Audio.setDefault(d.id, input: false); outID = d.id; vol = Audio.volume(input: false); push()
         } }
@@ -742,6 +745,7 @@ struct DisplayPanel: View {
         VStack(alignment: .leading, spacing: px(6)) {
           OSection("BRIGHTNESS", value: "\(Int((bright * 100).rounded()))%")
           OSlider(value: $bright, range: 0.01 ... 1, step: 0.01) { Display.setBrightness($0); pushBrightness() }
+            .onReceive(Levels.shared.$brightness) { b in if abs(b - bright) > 0.004 { bright = b } }
         }
       }
       if modes.count > 1 {
