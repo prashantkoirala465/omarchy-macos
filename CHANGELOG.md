@@ -9,6 +9,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **AI agent skills:** Omarchy's skills (make a theme, plugin, app or game; customize; diagnose a
   crash; contribute) are installed for Claude Code and other agents, with an `omarchy-macos` skill
   that maps them to macOS. `omarchy-macos skills` installs or refreshes them. See docs/agents.md.
+- **noctis** theme: Noctis's deep-teal palette.
 - `theme check <name>`: checks a theme's palette keys, contrast and wallpaper sizes.
 - Wi-Fi panel: Omarchy's **DNS provider** row (DHCP, Cloudflare, Google, Custom) and a **share
   button** that shows a QR code for the current network. macOS asks to unlock the keychain to
@@ -19,6 +20,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
 ### Changed
+- Zed follows the theme: `theme` generates a Zed theme from the palette (color roles from
+  Omarchy's VS Code template) and selects it, instead of only switching light/dark.
 - Chosen pills (DNS provider, power profile, display modes) keep their outline over the selected
   fill, as Omarchy's bordered buttons do.
 - The Omarchy logo opens OmaCast. The Omarchy menu panel was removed (it was slow).

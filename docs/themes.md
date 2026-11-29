@@ -17,8 +17,13 @@ All of Omarchy's themes: anduril-bluechip, catppuccin, catppuccin-latte, etherea
 flexoki-light, gruvbox, hackerman, jade-horse, kanagawa, last-horizon, lumon, lupine, matte-black,
 miasma, nord, retro-82, ristretto, rose-pine, solitude, starship, tokyo-night, vantablack, white.
 
-There's one extra, **coolnight**, my own. It has no wallpaper, so `theme` draws the Omarchy logo in
-the theme's accent color.
+Two extras of my own:
+
+- **coolnight**
+- **noctis**, the deep-teal palette of the Noctis editor theme
+
+Neither ships wallpapers, so `theme` draws the Omarchy logo in the theme's accent color. Add your own to
+`~/.config/themes/<name>/backgrounds/`.
 
 ## What a theme changes
 
@@ -31,7 +36,7 @@ the theme's accent color.
 | Window borders | `~/.config/borders/bordersrc`, using the theme's Hyprland border colors when it has them |
 | btop | `~/.config/btop/themes/current.theme` |
 | Neovim (NvChad) | the closest NvChad theme in `chadrc.lua` (if you use NvChad) |
-| Zed | light/dark mode in `settings.json` (if installed) |
+| Zed | a generated **Omarchy** theme in `~/.config/zed/themes/omarchy.json`, selected in `settings.json` (live; your original settings are kept in `settings.json.bak-omarchy`) |
 | macOS | light/dark appearance and the desktop wallpaper |
 | Chrome | toolbar color (after `theme-setup-chrome`; Chrome restarts with your tabs) |
 

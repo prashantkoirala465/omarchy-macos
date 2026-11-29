@@ -44,7 +44,7 @@
 | Packages | `brew bundle` ([Brewfile](../Brewfile)): Rift, SketchyBar, Starship, media-control, Python, jq, btop, JetBrains Mono Nerd Font. Downloads the official Alacritty release (Homebrew's cask is disabled) and the Omarchy logo font |
 | Build | clones JankyBorders, applies [the macOS 27 patch](../patches/jankyborders-mission-control.patch), builds it. Compiles **BarPanel** and **OmaCast** into `~/Applications` |
 | Commands | `theme`, `omarchy-macos`, `omarchy-dns`, the workspace helpers and `agent-usage` go to `~/.local/bin` (added to `PATH`) |
-| Themes | 25 themes go to `~/.config/themes`; the wallpapers are downloaded from [omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds) |
+| Themes | 26 themes go to `~/.config/themes`; the wallpapers are downloaded from [omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds) |
 | Configs | Rift, SketchyBar, Alacritty and Starship configs go to `~/.config`; the Starship prompt is enabled in `~/.zshrc`. **Existing files are backed up** to `~/.local/state/omarchy-macos/backups/<date>/` first |
 | Services | LaunchAgents for BarPanel, OmaCast and borders; `brew services` for SketchyBar; `rift service` for Rift. All start at login |
 | macOS | the questions above |

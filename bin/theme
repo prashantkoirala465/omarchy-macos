@@ -235,10 +235,93 @@ def neovim(c):
 
 
 def zed(c):
-    f = HOME / ".config/zed/settings.json"
-    if f.exists():
-        t = f.read_text()
-        f.write_text(re.sub(r'("theme":\s*\{\s*"mode":\s*)"(dark|light|system)"', rf'\1"{c["mode"]}"', t, count=1))
+    """Writes ~/.config/zed/themes/omarchy.json from the palette (color roles from Omarchy's
+    vscode-theme.json.tpl) and points Zed's theme setting at it. Zed reloads both live."""
+    d = HOME / ".config/zed"
+    f = d / "settings.json"
+    if not f.exists():
+        return
+    a = lambda k, alpha="": c[k] + alpha
+    syn = lambda k, style=None: {"color": c[k], "font_style": style, "font_weight": None}
+    status = lambda k: {k2: v for k2, v in [("", c[k]), (".background", c[k] + "1a"), (".border", c[k] + "66")]}
+    style = {
+        "background": a("dark_background"), "surface.background": a("dark_background"),
+        "elevated_surface.background": a("lighter_background"), "panel.background": a("dark_background"),
+        "border": a("selection"), "border.variant": a("lighter_background"), "border.focused": a("accent"),
+        "border.selected": a("accent"), "border.transparent": "#00000000", "border.disabled": a("lighter_background"),
+        "element.background": a("lighter_background"), "element.hover": a("selection", "99"),
+        "element.active": a("selection"), "element.selected": a("selection"), "element.disabled": a("lighter_background"),
+        "ghost_element.background": "#00000000", "ghost_element.hover": a("selection", "80"),
+        "ghost_element.active": a("selection"), "ghost_element.selected": a("selection"),
+        "ghost_element.disabled": "#00000000", "drop_target.background": a("accent", "33"),
+        "text": a("foreground"), "text.muted": a("dark_foreground"), "text.placeholder": a("muted"),
+        "text.disabled": a("muted"), "text.accent": a("accent"),
+        "icon": a("foreground"), "icon.muted": a("dark_foreground"), "icon.disabled": a("muted"),
+        "icon.placeholder": a("muted"), "icon.accent": a("accent"),
+        "status_bar.background": a("darker_background"), "title_bar.background": a("darker_background"),
+        "title_bar.inactive_background": a("darker_background"), "toolbar.background": a("background"),
+        "tab_bar.background": a("darker_background"), "tab.inactive_background": a("darker_background"),
+        "tab.active_background": a("background"), "search.match_background": a("accent", "40"),
+        "panel.focused_border": a("accent"), "pane.focused_border": a("accent"),
+        "scrollbar.thumb.background": a("muted", "66"), "scrollbar.thumb.hover_background": a("muted", "aa"),
+        "scrollbar.thumb.border": "#00000000", "scrollbar.track.background": "#00000000",
+        "scrollbar.track.border": "#00000000",
+        "editor.foreground": a("foreground"), "editor.background": a("background"),
+        "editor.gutter.background": a("background"), "editor.subheader.background": a("dark_background"),
+        "editor.active_line.background": a("lighter_background", "99"),
+        "editor.highlighted_line.background": a("lighter_background"),
+        "editor.line_number": a("muted"), "editor.active_line_number": a("bright_foreground"),
+        "editor.invisible": a("muted", "80"), "editor.wrap_guide": a("muted", "40"),
+        "editor.active_wrap_guide": a("muted", "80"),
+        "editor.document_highlight.read_background": a("accent", "26"),
+        "editor.document_highlight.write_background": a("accent", "40"),
+        "link_text.hover": a("bright_blue"),
+        "terminal.background": a("background"), "terminal.foreground": a("foreground"),
+        "terminal.bright_foreground": a("bright_foreground"), "terminal.dim_foreground": a("dark_foreground"),
+    }
+    for name, key, bright in [("black", "background", "muted"), ("red", "red", "bright_red"),
+                              ("green", "green", "bright_green"), ("yellow", "yellow", "bright_yellow"),
+                              ("blue", "blue", "bright_blue"), ("magenta", "magenta", "bright_magenta"),
+                              ("cyan", "cyan", "bright_cyan"), ("white", "foreground", "bright_foreground")]:
+        style[f"terminal.ansi.{name}"] = c[key]
+        style[f"terminal.ansi.bright_{name}"] = c[bright]
+        style[f"terminal.ansi.dim_{name}"] = c[key] + "b3"
+    for k, col in [("error", "red"), ("warning", "yellow"), ("info", "blue"), ("hint", "muted"),
+                   ("success", "green"), ("created", "green"), ("modified", "yellow"), ("deleted", "red"),
+                   ("conflict", "orange"), ("renamed", "cyan"), ("hidden", "muted"), ("ignored", "muted"),
+                   ("predictive", "muted"), ("unreachable", "muted")]:
+        for suffix, v in status(col).items():
+            style[k + suffix] = v
+    style["players"] = [{"cursor": c["cursor"], "background": c["accent"], "selection": c["selection_background"] + "99"}]
+    style["syntax"] = {
+        "attribute": syn("cyan"), "boolean": syn("orange"), "comment": syn("muted", "italic"),
+        "comment.doc": syn("muted", "italic"), "constant": syn("orange"), "constructor": syn("yellow"),
+        "embedded": syn("foreground"), "emphasis": syn("magenta", "italic"), "emphasis.strong": syn("orange"),
+        "enum": syn("yellow"), "function": syn("blue"), "hint": syn("muted"), "keyword": syn("bright_magenta"),
+        "label": syn("blue"), "link_text": syn("blue"), "link_uri": syn("cyan"), "number": syn("orange"),
+        "operator": syn("bright_blue"), "predictive": syn("muted", "italic"), "preproc": syn("magenta"),
+        "primary": syn("foreground"), "property": syn("cyan"), "punctuation": syn("dark_foreground"),
+        "punctuation.bracket": syn("dark_foreground"), "punctuation.delimiter": syn("dark_foreground"),
+        "punctuation.list_marker": syn("accent"), "punctuation.special": syn("red"), "string": syn("green"),
+        "string.escape": syn("bright_cyan"), "string.regex": syn("bright_cyan"), "string.special": syn("orange"),
+        "string.special.symbol": syn("orange"), "tag": syn("red"), "text.literal": syn("green"),
+        "title": syn("accent"), "type": syn("yellow"), "variable": syn("foreground"),
+        "variable.special": syn("red"), "variant": syn("orange"),
+    }
+    theme = {"$schema": "https://zed.dev/schema/themes/v0.2.0.json", "name": "Omarchy", "author": "omarchy-macos",
+             "themes": [{"name": "Omarchy", "appearance": c["mode"], "style": style}]}
+    write(d / "themes/omarchy.json", json.dumps(theme, indent=2))
+
+    t = f.read_text()
+    bak = d / "settings.json.bak-omarchy"
+    if not bak.exists():
+        bak.write_text(t)
+    block = f'"theme": {{\n    "mode": "{c["mode"]}",\n    "light": "Omarchy",\n    "dark": "Omarchy"\n  }}'
+    if re.search(r'"theme"\s*:\s*(\{[^{}]*\}|"[^"]*")', t):
+        t = re.sub(r'"theme"\s*:\s*(\{[^{}]*\}|"[^"]*")', lambda _: block, t, count=1)
+    else:
+        t = re.sub(r"\{", lambda _: "{\n  " + block + ",", t, count=1)
+    f.write_text(t)
 
 
 def macos(c):

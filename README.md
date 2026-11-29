@@ -4,7 +4,7 @@
 
 **[Omarchy](https://omarchy.org)'s look and keyboard-driven workflow, rebuilt natively for macOS.**
 
-Tiling workspaces · an Omarchy top bar with real panels · a Raycast-style launcher · 25 themes that recolor everything at once
+Tiling workspaces · an Omarchy top bar with real panels · a Raycast-style launcher · 26 themes that recolor everything at once
 
 [Install](#install) · [What you get](#what-you-get) · [Keybindings](docs/keybindings.md) · [Themes](docs/themes.md) · [Docs](docs/README.md) · [Contributing](CONTRIBUTING.md)
 
@@ -60,7 +60,7 @@ The [install guide](docs/install.md) covers every prompt.
 | **Tiling** | Hyprland | [Rift](https://github.com/acsandmann/rift): 16 named workspaces, i3-style tiles, 4-finger swipes |
 | **Top bar** | Omarchy shell | [SketchyBar](https://github.com/FelixKratz/SketchyBar) + **BarPanel**, a native SwiftUI app that draws Omarchy's panels |
 | **Launcher** | Walker / oma-cast | **OmaCast**: a native port of [oma-cast](https://github.com/typecraft-dev/oma-cast) on ⌘Space |
-| **Themes** | `omarchy-theme-set` | `theme set <name>`: 25 Omarchy themes, applied to everything live |
+| **Themes** | `omarchy-theme-set` | `theme set <name>`: 26 themes (Omarchy's 24 + 2), applied to everything live |
 | **Window borders** | Hyprland borders | [JankyBorders](https://github.com/FelixKratz/JankyBorders), patched for macOS 27, colored per theme |
 | **Terminal** | Alacritty + Starship | Alacritty, JetBrains Mono Nerd Font, Omarchy's Starship prompt, themed |
 

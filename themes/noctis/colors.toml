@@ -1,0 +1,32 @@
+# Noctis: the deep-teal "night" palette of Liviu Schera's Noctis editor theme.
+mode = "dark"
+
+accent = "#49d6e9"
+selection = "#11484f"
+muted = "#5b858b"
+
+background = "#052529"
+dark_background = "#041d20"
+darker_background = "#031517"
+lighter_background = "#0b3a40"
+
+foreground = "#b2cacd"
+dark_foreground = "#87a7ab"
+light_foreground = "#c1d4d7"
+bright_foreground = "#e1eff1"
+
+red = "#e66533"
+yellow = "#e4b781"
+orange = "#e69533"
+green = "#49e9a6"
+cyan = "#49d6e9"
+blue = "#49ace9"
+magenta = "#df769b"
+brown = "#a0714c"
+
+bright_red = "#e97749"
+bright_yellow = "#f0c991"
+bright_green = "#60ebb1"
+bright_cyan = "#60dbeb"
+bright_blue = "#60b6eb"
+bright_magenta = "#e798b3"
