@@ -6,6 +6,7 @@ theme set catppuccin    # apply one everywhere
 theme next / prev       # cycle themes
 theme bg next / prev    # cycle the current theme's wallpapers
 theme current
+theme check <name>      # palette keys, contrast, wallpaper sizes
 ```
 
 You can also pick themes from OmaCast (type "theme") or with <kbd>⌘ʳY</kbd>.

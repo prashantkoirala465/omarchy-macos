@@ -17,6 +17,7 @@ Usage:
   omarchy-macos update --configs    …and also reset configs to the repo's (old ones backed up)
   omarchy-macos doctor              check that every part is installed and running
   omarchy-macos restart             restart Rift, the bar, panels, borders and OmaCast
+  omarchy-macos skills              install/refresh the agent skills (Omarchy's + omarchy-macos)
   omarchy-macos uninstall           remove it (your backups stay in ~/.local/state/omarchy-macos)
   omarchy-macos version
 
@@ -25,6 +26,7 @@ Install options:
   --theme <name>       theme to start with (default: tokyo-night; see `theme list`)
   --with-apps          also install Google Chrome and Zed
   --no-wallpapers      skip downloading the theme wallpapers (~70 MB)
+  --no-skills          skip installing the AI agent skills
 EOF
 }
 
@@ -35,6 +37,7 @@ cmd_install() {
       --theme) export OM_THEME="$2"; shift ;;
       --with-apps) export OM_WITH_APPS=1 ;;
       --no-wallpapers) export OM_NO_WALLPAPERS=1 ;;
+      --no-skills) export OM_NO_SKILLS=1 ;;
       *) usage; exit 1 ;;
     esac
     shift
@@ -48,6 +51,7 @@ cmd_install() {
   step_services
   step_macos
   step_theme
+  step_skills
   step_permissions
   step_done
 }
@@ -68,6 +72,7 @@ cmd_update() {
     dim "configs left as they are (use: omarchy-macos update --configs)"
   fi
   step_services
+  [[ -L $HOME/.claude/skills/omarchy-macos ]] && step_skills
   "$OM_BIN/theme" set "$("$OM_BIN/theme" current)" >/dev/null && ok "theme re-applied"
 }
 
@@ -89,6 +94,7 @@ cmd_doctor() {
   check "Themes"                   "[[ -f ~/.config/themes/tokyo-night/colors.toml ]]" "omarchy-macos install"
   check "Current theme: $("$OM_BIN/theme" current 2>/dev/null)" "[[ -f ~/.local/state/theme/current ]]" "theme set tokyo-night"
   check "~/.local/bin on PATH"     "[[ :\$PATH: == *:$OM_BIN:* ]]"                    "open a new terminal, or add it to ~/.zshrc"
+  check "Agent skills (optional)"   "[[ -e ~/.claude/skills/omarchy-macos/SKILL.md && -e ~/.claude/skills/omarchy-make-theme/SKILL.md ]]" "omarchy-macos skills"
   check "Chrome theming (optional)" "[[ -x /usr/local/libexec/theme-chrome-policy ]]" "theme-setup-chrome"
   (( bad )) && { print; info "Fix the items marked ! and run omarchy-macos doctor again."; return 1; }
   print; ok "Everything looks good."
@@ -119,6 +125,11 @@ cmd_uninstall() {
   local f
   for f in "$OM_REPO"/bin/*(.) borders barpanel omacast bp; do rm -f "$OM_BIN/${f:t}"; done
   ok "apps and commands removed"
+  local link
+  for link in ~/.claude/skills/*(@N) ~/.agents/skills/*(@N) ~/.codex/skills/*(@N) ~/.gemini/config/skills/*(@N) ~/.pi/agent/skills/*(@N); do
+    [[ $(readlink "$link") == ($HOME/.local/share/omarchy|$OM_REPO)/* ]] && rm "$link"
+  done
+  ok "agent skills unlinked (the Omarchy reference checkout stays in ~/.local/share/omarchy)"
   defaults write NSGlobalDomain _HIHideMenuBar -bool false
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
     "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
@@ -142,6 +153,7 @@ case $1 in
   update)    shift; cmd_update "$@" ;;
   doctor)    cmd_doctor ;;
   restart)   cmd_restart ;;
+  skills)    step_skills ;;
   uninstall) cmd_uninstall ;;
   version|-v|--version) cmd_version ;;
   ""|help|-h|--help) usage ;;

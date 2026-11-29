@@ -6,6 +6,7 @@
   theme current            print the current theme
   theme next | prev        cycle themes
   theme bg next | prev     cycle the current theme's wallpapers
+  theme check <name|path>  check a theme: palette keys, contrast, backgrounds
 
 A theme is ~/.config/themes/<name>/colors.toml (Omarchy's palette format).
 Applying one rewrites, from that palette:
@@ -321,6 +322,72 @@ def apply(name):
     print(f"Theme: {name}" + (f"  (failed: {'; '.join(failed)})" if failed else ""))
 
 
+REQUIRED = ["mode", "accent", "selection", "muted", "background", "dark_background", "darker_background",
+            "lighter_background", "foreground", "dark_foreground", "light_foreground", "bright_foreground",
+            "red", "yellow", "green", "cyan", "blue", "magenta", "orange", "brown",
+            "bright_red", "bright_yellow", "bright_green", "bright_cyan", "bright_blue", "bright_magenta"]
+
+
+def contrast(a, b):
+    def lum(h):
+        v = [int(hx(h)[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+    la, lb = sorted([lum(a), lum(b)], reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def check(target):
+    """Omarchy's `omarchy agent look theme` checks, minus the rendering: keys, contrast, backgrounds."""
+    d = Path(target).expanduser() if "/" in target else THEMES / target.lower().replace(" ", "-")
+    f = d / "colors.toml"
+    if not f.is_file():
+        sys.exit(f"theme check: no colors.toml in {d}")
+    problems, notes = [], []
+    try:
+        c = tomllib.loads(f.read_text())
+    except Exception as e:
+        sys.exit(f"theme check: colors.toml doesn't parse: {e}")
+    missing = [k for k in REQUIRED if k not in c]
+    if missing:
+        problems.append("missing keys: " + ", ".join(missing))
+    for k, v in c.items():
+        if k != "mode" and not (isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)):
+            problems.append(f"{k} = {v!r} is not a #rrggbb color")
+    if c.get("mode") not in ("dark", "light"):
+        problems.append('mode must be "dark" or "light"')
+    ok = lambda k: isinstance(c.get(k), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", c[k])
+    if ok("foreground") and ok("background"):
+        r = contrast(c["foreground"], c["background"])
+        (problems if r < 7 else notes).append(f"foreground on background {r:.1f}:1 (needs 7:1)")
+        for k in ["accent", "red", "yellow", "green", "cyan", "blue", "magenta"]:
+            if ok(k):
+                r = contrast(c[k], c["background"])
+                if r < 3:
+                    problems.append(f"{k} on background {r:.1f}:1 (needs 3:1)")
+    bgs = sorted(p for p in (d / "backgrounds").glob("*") if p.suffix.lower() in IMG) if (d / "backgrounds").is_dir() else []
+    if not bgs:
+        problems.append("no backgrounds/ images (new themes ship 2 to 4, at least 1920x1080)")
+    elif len(bgs) > 4:
+        notes.append(f"{len(bgs)} backgrounds (new themes usually ship 2 to 4)")
+    for b in bgs:
+        out = subprocess.run(["/usr/bin/sips", "-g", "pixelWidth", "-g", "pixelHeight", str(b)],
+                             capture_output=True, text=True).stdout
+        w = re.search(r"pixelWidth: (\d+)", out); h = re.search(r"pixelHeight: (\d+)", out)
+        if not (w and h):
+            problems.append(f"{b.name}: can't read the image")
+        elif int(w.group(1)) < 1920 or int(h.group(1)) < 1080:
+            problems.append(f"{b.name}: {w.group(1)}x{h.group(1)} is smaller than 1920x1080")
+        else:
+            notes.append(f"{b.name}: {w.group(1)}x{h.group(1)}")
+    for n in notes:
+        print("  ok  " + n)
+    for p_ in problems:
+        print("  !!  " + p_)
+    print(f"{d.name}: " + ("looks good" if not problems else f"{len(problems)} problem(s)"))
+    sys.exit(1 if problems else 0)
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ("-h", "--help", "help"):
@@ -331,6 +398,8 @@ def main():
             print(("* " if t == cur else "  ") + t)
     elif a[0] == "bg" and len(a) > 1 and a[1] in ("next", "prev"):
         wallpaper(palette(current()), 1 if a[1] == "next" else -1)
+    elif a[0] == "check" and len(a) > 1:
+        check(a[1])
     elif a[0] == "current":
         print(current())
     elif a[0] == "set" and len(a) > 1:

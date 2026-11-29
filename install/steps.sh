@@ -200,6 +200,12 @@ step_theme() {
 
 # ================================================================ 8. permissions
 
+step_skills() {
+  step "Agent skills"
+  [[ -n $OM_NO_SKILLS ]] && { dim "skipped (--no-skills)"; return; }
+  zsh "$OM_REPO/install/skills.sh" || warn "couldn't install the agent skills (run: omarchy-macos skills)"
+}
+
 step_permissions() {
   step "Permissions (one-time, in System Settings)"
   cat <<'EOF'

@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **AI agent skills:** Omarchy's skills (make a theme, plugin, app or game; customize; diagnose a
+  crash; contribute) are installed for Claude Code and other agents, with an `omarchy-macos` skill
+  that maps them to macOS. `omarchy-macos skills` installs or refreshes them. See docs/agents.md.
+- `theme check <name>`: checks a theme's palette keys, contrast and wallpaper sizes.
 - Wi-Fi panel: Omarchy's **DNS provider** row (DHCP, Cloudflare, Google, Custom) and a **share
   button** that shows a QR code for the current network. macOS asks to unlock the keychain to
   read the password, as its own Wi-Fi settings do.

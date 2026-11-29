@@ -121,6 +121,7 @@ See [docs/themes.md](docs/themes.md).
 | [Themes](docs/themes.md) | using, adding and making themes |
 | [OmaCast](docs/omacast.md) | launcher features and keys |
 | [Customizing](docs/customizing.md) | workspaces, app routing, bar, tray, currency |
+| [AI agent skills](docs/agents.md) | Omarchy's skills for Claude Code and other agents, mapped to macOS |
 | [Troubleshooting](docs/troubleshooting.md) | fixes for common problems |
 | [Uninstall](docs/uninstall.md) | removing everything cleanly |
 
