@@ -29,7 +29,8 @@ How the pieces fit together, and where each one lives once installed.
   last one ended. Unchanged windows are pixel-identical pictures (real borders, no blink); resized
   ones show their new content at true size, clipped by the moving frame. If a shortcut comes too
   late to cover in time, Motion lets Rift snap rather than replay the change. It needs Screen
-  Recording permission, granted again after a rebuild. Limits: about 0.1–0.15 s of stillness
+  Recording and Input Monitoring (a listen-only key tap for ⌘N/⌘W/⌘Q), granted again after a
+  rebuild. Limits: about 0.1–0.15 s of stillness
   before each motion, apps that redraw slowly (a TUI reflowing) change at the hand-off, and only
   ⌘N/⌘W/⌘Q are covered. `MOTION_DEBUG=1` logs timings.
 - Layout is Omarchy's dwindle (`bsp` + `split_by_aspect_ratio`): each new window halves the focused one

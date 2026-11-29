@@ -13,7 +13,8 @@
 //      (GPU-composited, so as smooth as the display): Omarchy's timings from default/hypr/looknfeel.lua.
 //   4. Then it removes the cover; the real windows are already where the pictures ended.
 //
-// Needs Screen Recording permission. Idle cost: one modifier-flag read per tick, no captures.
+// Needs Screen Recording (the pictures) and Input Monitoring (to see ⌘N/⌘W/⌘Q through a listen-only
+// event tap). Idle cost: one modifier-flag read per tick, no captures.
 
 import AppKit
 import QuartzCore
@@ -144,13 +145,13 @@ final class Motion {
   private var cmdDown = false
   private var armedUntil = Date.distantPast
   private var coveredAt: Date?
-  private var keysDown = false
   private var coverWhenReady = false   // N/W/Q went down while the before picture was still being taken
   private var chain = false            // N/W/Q went down during an animation: keep covering, animate the next one
   private var timer: Timer?
 
   func start() {
     if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
+    startTap()
     Task { await refresh() }
     NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
       Task { @MainActor in self?.overlays.values.forEach { $0.0.orderOut(nil) }; self?.overlays = [:]; await self?.refresh() }
@@ -188,23 +189,48 @@ final class Motion {
     return s?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
   }
 
+  /// ⌘N / ⌘W / ⌘Q went down (from the key event tap): cover now, before the app draws anything.
+  func shortcut() {
+    log("shortcut: busy \(busy) capturing \(capturing) before \(before != nil)")
+    armedUntil = Date().addingTimeInterval(1.2)
+    if busy { chain = true }
+    else if capturing { coverWhenReady = true }
+    else if let b = before, coveredAt == nil { cover(b) }
+  }
+
+  /// A listen-only tap for key-down events (it can't block or change them). macOS only delivers other
+  /// apps' keys with Input Monitoring permission.
+  private var tap: CFMachPort?
+  private func startTap() {
+    if !CGPreflightListenEventAccess() {
+      CGRequestListenEventAccess()
+      FileHandle.standardError.write("motion: no Input Monitoring permission yet; ⌘N/⌘W/⌘Q can't be seen\n".data(using: .utf8)!)
+    }
+    let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
+    let me = Unmanaged.passUnretained(self).toOpaque()
+    tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly,
+                            eventsOfInterest: mask, callback: { _, type, event, refcon in
+      let m = Unmanaged<Motion>.fromOpaque(refcon!).takeUnretainedValue()
+      if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+        if let t = MainActor.assumeIsolated({ m.tap }) { CGEvent.tapEnable(tap: t, enable: true) }
+      } else if type == .keyDown, event.flags.contains(.maskCommand),
+                event.getIntegerValueField(.keyboardEventAutorepeat) == 0,
+                [45, 13, 12].contains(event.getIntegerValueField(.keyboardEventKeycode)) {
+        MainActor.assumeIsolated { m.shortcut() }
+      }
+      return Unmanaged.passUnretained(event)
+    }, userInfo: me)
+    guard let tap else { log("no event tap (Input Monitoring not granted)"); return }
+    CFRunLoopAddSource(CFRunLoopGetMain(), CFMachPortCreateRunLoopSource(nil, tap, 0), .commonModes)
+    CGEvent.tapEnable(tap: tap, enable: true)
+  }
+
   private func tick() {
     let cmd = CGEventSource.flagsState(.combinedSessionState).contains(.maskCommand)
     if cmd && !cmdDown { capture() }
     cmdDown = cmd
     if cmd { armedUntil = Date().addingTimeInterval(1.2) }
     if !cmd, !busy, coveredAt == nil, before != nil, Date() >= armedUntil { uncover() }   // drop the preloaded picture
-
-    // ⌘N / ⌘W / ⌘Q: cover now, before the app gets to draw anything
-    let keys = [45, 13, 12].contains { CGEventSource.keyState(.combinedSessionState, key: CGKeyCode($0)) }
-    let pressed = cmd && keys && !keysDown
-    if keys != keysDown { log("keys \(keys) cmd \(cmd) busy \(busy) capturing \(capturing) before \(before != nil)") }
-    keysDown = keys
-    if pressed {
-      if busy { chain = true }
-      else if capturing { coverWhenReady = true }
-      else if let b = before, coveredAt == nil { cover(b) }
-    }
 
     guard !busy, !capturing, Date() < armedUntil || coveredAt != nil, let b = before else { return }
     let now = windows(on: b.bounds)

@@ -13,10 +13,16 @@ case "${1:-status}" in
     launchctl bootout "gui/$(id -u)/local.motion" 2>/dev/null || true
     pkill -f "$app/Contents/MacOS/motion" 2>/dev/null || true   # strays launchd lost track of
     launchctl bootstrap "gui/$(id -u)" "$plist"
-    print "Motion on. If macOS asks, allow Screen Recording for Motion (System Settings > Privacy & Security),"
+    print "Motion on. If macOS asks, allow Screen Recording and Input Monitoring for Motion"
+    print "(System Settings > Privacy & Security),"
     print "then run: omarchy-motion restart"
     ;;
-  restart) launchctl kickstart -k "gui/$(id -u)/local.motion" && print "Motion restarted" ;;
+  restart)
+    # a copy started outside the service (System Settings' "Quit & Reopen") would draw twice
+    svc=$(launchctl print "gui/$(id -u)/local.motion" 2>/dev/null | awk '/^\tpid =/{print $3}')
+    for p in $(pgrep -f "$app/Contents/MacOS/motion"); do [[ $p == $svc ]] || kill $p 2>/dev/null; done
+    launchctl kickstart -k "gui/$(id -u)/local.motion" && print "Motion restarted"
+    ;;
   off)
     launchctl bootout "gui/$(id -u)/local.motion" 2>/dev/null || true
     pkill -f "$app/Contents/MacOS/motion" 2>/dev/null || true   # strays launchd lost track of
