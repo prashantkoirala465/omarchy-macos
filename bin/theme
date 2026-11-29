@@ -16,7 +16,7 @@ Applying one rewrites, from that palette:
   Borders    ~/.config/borders/bordersrc                 (applied live)
   btop       ~/.config/btop/themes/current.theme
   Neovim     NvChad theme in ~/.config/nvim/lua/chadrc.lua
-  Zed        light/dark mode in ~/.config/zed/settings.json
+  Zed        generated theme ~/.config/zed/themes/omarchy.json (selected in settings.json)
   macOS      light/dark appearance + the theme's wallpapers
   Chrome     toolbar color via managed policy (run `theme-setup-chrome` once)
 """
