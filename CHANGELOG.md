@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- The Chrome policy helper now validates its whole argument (a multi-line value could add extra
+  policy keys). **If you set up Chrome theming before this fix, run `theme-setup-chrome` again.**
+- `theme` passes wallpaper paths to AppleScript as arguments instead of building the script from them.
+
 ## [0.1.0] - 2026-11-29
 
 First public version of my setup.
