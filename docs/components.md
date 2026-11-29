@@ -85,6 +85,7 @@ How the pieces fit together, and where each one lives once installed.
 | `~/.local/bin` | commands: `theme`, `omarchy-macos`, `rift-*`, `agent-usage`, `borders`, `bp`, `barpanel`, `omacast` |
 | `~/Applications/BarPanel.app`, `OmaCast.app` | the native apps |
 | `~/.config/{rift,sketchybar,alacritty,borders,themes}`, `~/.config/starship.toml` | configs and themes |
+| `~/.config/omarchy-macos/prompt.zsh` | Starship init + Omarchy's blank line between commands (sourced from `~/.zshrc`) |
 | `~/.local/state/theme` | current theme, generated palette |
 | `~/.local/state/omarchy-macos` | install backups and build logs |
 | `~/Library/LaunchAgents/local.{barpanel,omacast,borders}.plist` | services |

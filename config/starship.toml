@@ -1,6 +1,6 @@
 # Omarchy's prompt (basecamp/omarchy config/starship.toml, MIT). Uses the terminal's ANSI
 # colors, so it follows `theme set` automatically.
-add_newline = true
+add_newline = false   # the blank line between commands comes from prompt.zsh
 command_timeout = 200
 format = "[$directory$git_branch$git_status]($style)$character"
 

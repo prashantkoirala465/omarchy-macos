@@ -9,6 +9,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The Omarchy logo opens OmaCast. The Omarchy menu panel was removed (it was slow).
 - The shell prompt is Omarchy's Starship config, which uses the terminal's colors and follows
   every theme.
+- No blank line above the first prompt in a new terminal. Commands are still separated by a
+  blank line, through `~/.config/omarchy-macos/prompt.zsh`.
 - Removed the duplicate "Color Picker" command that opened Digital Color Meter; *Pick Color* remains.
 
 ### Security

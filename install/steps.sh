@@ -109,8 +109,10 @@ step_files() {
     print -r -- 'export PATH="$HOME/.local/bin:$PATH"   # omarchy-macos' >> "$HOME/.zshrc"
     dim "added ~/.local/bin to PATH in ~/.zshrc"
   fi
-  if ! grep -qs 'starship init zsh' "$HOME/.zshrc"; then
-    print -r -- 'eval "$(starship init zsh)"   # omarchy-macos: Omarchy prompt' >> "$HOME/.zshrc"
+  if ! grep -qs 'omarchy-macos/prompt.zsh' "$HOME/.zshrc"; then
+    # replace a plain starship init with ours (adds the Omarchy spacing between commands)
+    sed -i '' '/^eval "\$(starship init zsh)"/d' "$HOME/.zshrc" 2>/dev/null || true
+    print -r -- 'source "$HOME/.config/omarchy-macos/prompt.zsh"   # Starship (Omarchy prompt)' >> "$HOME/.zshrc"
     dim "enabled the Starship prompt in ~/.zshrc"
   fi
 
