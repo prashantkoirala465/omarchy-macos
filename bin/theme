@@ -269,8 +269,10 @@ def wallpaper(c, step=0):
             sh(str(HOME / ".local/bin/barpanel"), "render-wallpaper", out,
                c["background"], c["darker_background"], c["accent"])
     if Path(out).exists():
-        sh("/usr/bin/osascript", "-e",
-           f'tell application "System Events" to tell every desktop to set picture to POSIX file "{out}"')
+        # the path goes in as an argument, never spliced into the script
+        sh("/usr/bin/osascript", "-e", "on run argv", "-e",
+           'tell application "System Events" to tell every desktop to set picture to POSIX file (item 1 of argv)',
+           "-e", "end run", out)
 
 
 def chrome(c):
@@ -292,6 +294,9 @@ def chrome(c):
         color = f"#{r:02x}{g:02x}{b:02x}"
     plist = Path(f"/Library/Managed Preferences/{os.environ.get('USER', '')}/com.google.Chrome.plist")
     unchanged = plist.exists() and f"<string>{color}</string>" in plist.read_text()
+    color = "#" + hx(color)
+    if not re.fullmatch(r"#[0-9a-f]{6}", color):
+        raise RuntimeError(f"bad color {color!r}")
     res = sh("/usr/bin/sudo", "-n", helper, color)
     if res.returncode != 0:
         raise RuntimeError(res.stderr.strip() or "sudo helper failed")

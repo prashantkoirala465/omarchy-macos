@@ -4,7 +4,13 @@
 # omarchy-theme-set-browser-policy. Accepts only a #rrggbb color.
 set -e
 hex=$1
-printf '%s' "$hex" | /usr/bin/grep -Eq '^#[0-9A-Fa-f]{6}$' || { echo "usage: $0 '#rrggbb'" >&2; exit 2; }
+# Validate the whole argument (exactly "#" + 6 hex digits). A line-based grep would accept
+# multi-line input and let extra plist keys through, and this runs as root.
+case $hex in
+  \#[0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]) ;;
+  *) echo "usage: $0 '#rrggbb'" >&2; exit 2 ;;
+esac
+[ "${#hex}" -eq 7 ] || { echo "usage: $0 '#rrggbb'" >&2; exit 2; }
 user=${SUDO_USER:?run via sudo}
 dir="/Library/Managed Preferences/$user"
 file="$dir/com.google.Chrome.plist"
