@@ -1,8 +1,0 @@
-#!/bin/sh
-# Chrome only reads its theme-color policy at launch, so after a theme switch quit it cleanly
-# and reopen it with the previous session (windows and tabs) restored.
-pgrep -xq "Google Chrome" || exit 0
-/usr/bin/osascript -e 'tell application "Google Chrome" to quit' >/dev/null 2>&1
-for i in $(seq 1 50); do pgrep -xq "Google Chrome" || break; sleep 0.2; done
-pgrep -xq "Google Chrome" && exit 1   # still running (e.g. a "leave site?" prompt) — don't force it
-/usr/bin/open -g -a "Google Chrome" --args --restore-last-session

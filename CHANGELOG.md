@@ -10,7 +10,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
   crash; contribute) are installed for Claude Code and other agents, with an `omarchy-macos` skill
   that maps them to macOS. `omarchy-macos skills` installs or refreshes them. See docs/agents.md.
 - **noctis** theme: Noctis's deep-teal palette.
-- `theme check <name>`: checks a theme's palette keys, contrast and wallpaper sizes.
+- `theme check <name>`: checks a theme's palette keys, contrast and wallpaper sizes, and draws it.
+- **Theme previews:** themes without `preview.png` get one drawn (wallpaper, bar, terminal, editor and
+  palette in the theme's colors), so new themes show in OmaCast's switcher. `theme preview`, `theme previews`.
+- **Claude Code follows the theme**, using Omarchy's `claude.json.tpl` (`custom:omarchy`, live).
+- noctis has its own window borders: a cyan-to-mint gradient.
 - Wi-Fi panel: Omarchy's **DNS provider** row (DHCP, Cloudflare, Google, Custom) and a **share
   button** that shows a QR code for the current network. macOS asks to unlock the keychain to
   read the password, as its own Wi-Fi settings do.
@@ -20,6 +24,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
 ### Changed
+- `theme` no longer restarts Chrome. The new toolbar color shows the next time you open it.
 - Zed follows the theme: `theme` generates a Zed theme from the palette (color roles from
   Omarchy's VS Code template) and selects it, instead of only switching light/dark.
 - Chosen pills (DNS provider, power profile, display modes) keep their outline over the selected

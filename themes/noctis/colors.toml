@@ -2,6 +2,9 @@
 mode = "dark"
 
 accent = "#49d6e9"
+# window borders (Omarchy's Hyprland keys): a cyan-to-mint gradient, muted teal when inactive
+hyprland_active_border = "rgba(49d6e9ee) rgba(49e9a6ee) 45deg"
+hyprland_inactive_border = "rgba(5b858baa)"
 selection = "#11484f"
 muted = "#5b858b"
 

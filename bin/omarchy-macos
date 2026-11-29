@@ -74,6 +74,7 @@ cmd_update() {
   step_services
   [[ -L $HOME/.claude/skills/omarchy-macos ]] && step_skills
   "$OM_BIN/theme" set "$("$OM_BIN/theme" current)" >/dev/null && ok "theme re-applied"
+  "$OM_BIN/theme" previews >/dev/null 2>&1
 }
 
 cmd_doctor() {

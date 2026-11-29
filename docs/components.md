@@ -81,7 +81,7 @@ How the pieces fit together, and where each one lives once installed.
 - `~/.local/bin/theme` (Python) reads `~/.config/themes/<name>/colors.toml`, which is Omarchy's
   format. It writes each app's color file and reloads the app. See [themes.md](themes.md).
 - Chrome: an optional root helper writes Chrome's managed policy (`BrowserThemeColor`), and
-  `chrome-restart` relaunches Chrome with its tabs restored.
+  Chrome shows the new color the next time you open it (theme never restarts it).
 
 ## Files at a glance
 

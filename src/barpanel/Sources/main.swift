@@ -15,6 +15,10 @@ if args.first == "render-wallpaper", args.count == 5 {
   _ = NSApplication.shared
   exit(Wallpaper.render(to: args[1], bg: args[2], bg2: args[3], accent: args[4]) ? 0 : 1)
 }
+if args.first == "render-preview", args.count == 4 {
+  _ = NSApplication.shared
+  exit(ThemePreview.render(palette: args[1], wallpaper: args[2], out: args[3]) ? 0 : 1)
+}
 if args.first == "kbd", args.count == 2 {
   // Keyboard backlight: `kbd +` / `kbd -` (steps of 1/16, like macOS), or `kbd 0.5`.
   let cur = KBGetBrightness()

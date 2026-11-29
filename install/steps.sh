@@ -104,6 +104,8 @@ step_files() {
   for f in "$OM_REPO"/bin/*(.); do install_file "$f" "$OM_BIN/${f:t}" 755; done
   mkdir -p "$HOME/.local/share/theme"
   for f in "$OM_REPO"/share/theme/*(.); do install_file "$f" "$HOME/.local/share/theme/${f:t}" 755; done
+  mkdir -p "$HOME/.local/share/theme/templates"
+  for f in "$OM_REPO"/share/theme/templates/*(.); do install_file "$f" "$HOME/.local/share/theme/templates/${f:t}" 644; done
   ok "theme, omarchy-macos, rift-ws, rift-autoback, rift-fullscreen, agent-usage → ~/.local/bin"
   if [[ ":$PATH:" != *":$OM_BIN:"* ]] || ! grep -qs '.local/bin' "$HOME/.zshrc"; then
     print -r -- 'export PATH="$HOME/.local/bin:$PATH"   # omarchy-macos' >> "$HOME/.zshrc"
@@ -189,6 +191,7 @@ step_theme() {
   step "Applying a theme"
   local t="${OM_THEME:-$(cat "$HOME/.local/state/theme/current" 2>/dev/null || echo tokyo-night)}"
   "$OM_BIN/theme" set "$t" | sed 's/^/    /'
+  "$OM_BIN/theme" previews >/dev/null 2>&1 && dim "theme previews drawn for OmaCast"
   if [[ -d "/Applications/Google Chrome.app" && ! -x /usr/local/libexec/theme-chrome-policy ]]; then
     if ask "Let themes recolor Google Chrome too (one-time admin password)?" n; then
       "$OM_BIN/theme-setup-chrome"

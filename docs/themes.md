@@ -6,7 +6,8 @@ theme set catppuccin    # apply one everywhere
 theme next / prev       # cycle themes
 theme bg next / prev    # cycle the current theme's wallpapers
 theme current
-theme check <name>      # palette keys, contrast, wallpaper sizes
+theme check <name>      # palette keys, contrast, wallpaper sizes; draws a look image
+theme preview <name>    # draw the preview OmaCast shows (themes without one get it automatically)
 ```
 
 You can also pick themes from OmaCast (type "theme") or with <kbd>⌘ʳY</kbd>.
@@ -38,7 +39,9 @@ Neither ships wallpapers, so `theme` draws the Omarchy logo in the theme's accen
 | Neovim (NvChad) | the closest NvChad theme in `chadrc.lua` (if you use NvChad) |
 | Zed | a generated **Omarchy** theme in `~/.config/zed/themes/omarchy.json`, selected in `settings.json` (live; your original settings are kept in `settings.json.bak-omarchy`) |
 | macOS | light/dark appearance and the desktop wallpaper |
-| Chrome | toolbar color (after `theme-setup-chrome`; Chrome restarts with your tabs) |
+| Claude Code | Omarchy's Claude theme, rendered to `~/.claude/themes/omarchy.json` and selected as `custom:omarchy` (live; your old setting is kept in `settings.json.bak-omarchy`) |
+| Chrome | toolbar color (after `theme-setup-chrome`). Chrome is never restarted: the color shows the next time you open it |
+| OmaCast preview | a theme without `preview.png` gets one drawn: its wallpaper, the bar, a terminal and an editor in its colors (`theme preview <name>`, `theme previews`) |
 
 Each step is independent: if one app is missing, the others still update.
 
@@ -66,10 +69,12 @@ cyan = "#7dcfff"
 These files are optional:
 
 - `backgrounds/`: images for the wallpaper (`theme bg next` cycles them)
-- `hyprland.lua`: Omarchy's `active_border_color` / `inactive_border_color`, used for the borders
+- `hyprland.lua`, or `hyprland_active_border` / `hyprland_inactive_border` in `colors.toml` (Omarchy's
+  keys, e.g. `"rgba(49d6e9ee) rgba(49e9a6ee) 45deg"`): window border colors. Without them, borders use
+  the accent and Omarchy's grey, exactly as Omarchy does
 - `btop.theme`: a full btop theme (otherwise generated from the palette)
 - `chromium.theme`: `r,g,b` for Chrome's toolbar
-- `preview.png`: shown in OmaCast's theme switcher
+- `preview.png`: shown in OmaCast's theme switcher (drawn for you if missing)
 
 Themes you add in `~/.config/themes` are kept when you update. Want to share one?
 See [CONTRIBUTING.md](../CONTRIBUTING.md).
