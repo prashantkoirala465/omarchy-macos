@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **OSD:** Omarchy's on-screen display. Changing volume, mute, brightness or the keyboard backlight
+  (keys, Control Center, anything) shows the card at the bottom of the screen for 1.2 s.
+  `barpanel osd <volume|brightness|keyboard|mic> <percent>` shows it from scripts.
+- Open audio and display panels follow volume and brightness changes made elsewhere.
 - **AI agent skills:** Omarchy's skills (make a theme, plugin, app or game; customize; diagnose a
   crash; contribute) are installed for Claude Code and other agents, with an `omarchy-macos` skill
   that maps them to macOS. `omarchy-macos skills` installs or refreshes them. See docs/agents.md.

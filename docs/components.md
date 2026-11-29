@@ -51,6 +51,9 @@ How the pieces fit together, and where each one lives once installed.
   `networksetup`). The share card builds the `WIFI:` QR code natively; the password comes from the
   System keychain, which macOS asks you to unlock. `barpanel wifi-qr demo` shows it with a made-up
   network, for screenshots.
+- **OSD:** Omarchy's on-screen display (`shell/plugins/osd`). Volume and mute come from CoreAudio
+  change notifications; brightness is sampled twice a second (macOS has no brightness notification).
+  The open audio and display panels follow the same values live. `barpanel osd <icon> <percent>`.
 - **Speed test:** Omarchy's gauge overlay. Six parallel streams download from, then upload to,
   `speed.cloudflare.com` (1 s warm-up, 5 s measured each way). `barpanel speedtest` opens it.
 - **Agents:** reads `~/.local/state/omarchy/agents/usage/claude.json`, written by `agent-usage`
