@@ -25,9 +25,13 @@ How the pieces fit together, and where each one lives once installed.
   the new window's first frame and Rift's snap happen out of sight. Once the windows settle it
   screenshots them in place and animates the pictures with Core Animation (moves 0.3 s easeOutQuint,
   opening windows pop in from 87% and fade in, closing ones shrink and fade out), then uncovers the
-  real windows. It needs Screen Recording permission, granted again after a rebuild. Limits: it adds about 0.15 s before the motion
-  starts, apps that redraw slowly (a TUI reflowing) change at the hand-off, and only ⌘N/⌘W/⌘Q
-  are covered. `MOTION_DEBUG=1` logs timings.
+  real windows. Repeated shortcuts chain: the cover stays up and each change animates from where the
+  last one ended. Unchanged windows are pixel-identical pictures (real borders, no blink); resized
+  ones show their new content at true size, clipped by the moving frame. If a shortcut comes too
+  late to cover in time, Motion lets Rift snap rather than replay the change. It needs Screen
+  Recording permission, granted again after a rebuild. Limits: about 0.1–0.15 s of stillness
+  before each motion, apps that redraw slowly (a TUI reflowing) change at the hand-off, and only
+  ⌘N/⌘W/⌘Q are covered. `MOTION_DEBUG=1` logs timings.
 - Layout is Omarchy's dwindle (`bsp` + `split_by_aspect_ratio`): each new window halves the focused one
   along its longer side.
 - Window animations are off: Rift can only animate by resizing apps' windows every frame, which

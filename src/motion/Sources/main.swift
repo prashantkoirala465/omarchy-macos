@@ -98,6 +98,16 @@ struct Snap {
   let wins: [Win]
   var scale: CGFloat { CGFloat(image.width) / bounds.width }
 
+  /// The color of one pixel (global point), e.g. a window's border or background.
+  func color(at p: CGPoint) -> CGColor? {
+    guard let px = crop(CGRect(x: p.x, y: p.y, width: 1 / scale, height: 1 / scale)) else { return nil }
+    var v = [UInt8](repeating: 0, count: 4)
+    guard let ctx = CGContext(data: &v, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+    ctx.draw(px, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    return CGColor(red: CGFloat(v[0]) / 255, green: CGFloat(v[1]) / 255, blue: CGFloat(v[2]) / 255, alpha: 1)
+  }
+
   func crop(_ r: CGRect) -> CGImage? {
     let s = scale
     let px = CGRect(x: (r.minX - bounds.minX) * s, y: (r.minY - bounds.minY) * s, width: r.width * s, height: r.height * s)
@@ -135,6 +145,8 @@ final class Motion {
   private var armedUntil = Date.distantPast
   private var coveredAt: Date?
   private var keysDown = false
+  private var coverWhenReady = false   // N/W/Q went down while the before picture was still being taken
+  private var chain = false            // N/W/Q went down during an animation: keep covering, animate the next one
   private var timer: Timer?
 
   func start() {
@@ -157,11 +169,17 @@ final class Motion {
       FileHandle.standardError.write("motion: no Screen Recording permission yet\n".data(using: .utf8)!); return
     }
     content = c
+    if !CGPreflightScreenCaptureAccess() {
+      FileHandle.standardError.write("motion: no Screen Recording permission; screenshots would be blank, so Motion stays idle\n".data(using: .utf8)!)
+      return
+    }
     let mine = c.windows.filter { $0.owningApplication?.processID == getpid() }
     full = Dictionary(uniqueKeysWithValues: c.displays.map {
       ($0.displayID, SCContentFilter(display: $0, excludingWindows: mine))
     })
     log("displays: \(full.keys.sorted()), own windows left out: \(mine.count)")
+    // A content filter's first capture is slow; take a throwaway one now so the first ⌘N isn't late.
+    for (did, f) in full { _ = await screenshot(f); await captureDesktop(did) }
   }
 
   private func displayUnderMouse() -> CGDirectDisplayID? {
@@ -175,20 +193,29 @@ final class Motion {
     if cmd && !cmdDown { capture() }
     cmdDown = cmd
     if cmd { armedUntil = Date().addingTimeInterval(1.2) }
-    if !cmd, !busy, before != nil, Date() >= armedUntil { uncover() }   // drop the preloaded picture
-    guard !busy, !capturing, Date() < armedUntil, let b = before else { return }
+    if !cmd, !busy, coveredAt == nil, before != nil, Date() >= armedUntil { uncover() }   // drop the preloaded picture
+
     // ⌘N / ⌘W / ⌘Q: cover now, before the app gets to draw anything
     let keys = [45, 13, 12].contains { CGEventSource.keyState(.combinedSessionState, key: CGKeyCode($0)) }
-    if cmd && keys && !keysDown && coveredAt == nil { cover(b) }
+    let pressed = cmd && keys && !keysDown
+    if keys != keysDown { log("keys \(keys) cmd \(cmd) busy \(busy) capturing \(capturing) before \(before != nil)") }
     keysDown = keys
+    if pressed {
+      if busy { chain = true }
+      else if capturing { coverWhenReady = true }
+      else if let b = before, coveredAt == nil { cover(b) }
+    }
+
+    guard !busy, !capturing, Date() < armedUntil || coveredAt != nil, let b = before else { return }
     let now = windows(on: b.bounds)
     let old = Set(b.wins.map(\.id)), new = Set(now.map(\.id))
     guard old != new else {
       if let t = coveredAt, Date().timeIntervalSince(t) > 0.5 { uncover() }   // the shortcut did nothing
       return
     }
-    // Something else (a workspace switch, an app quitting with many windows): just let it snap.
-    guard old.symmetricDifference(new).count <= 2 else { uncover(); before = nil; return }
+    // Missed the moment (no cover in time), or something big (a workspace switch, an app quitting with
+    // many windows): let it snap as usual rather than replay it, and get a fresh picture.
+    guard coveredAt != nil, old.symmetricDifference(new).count <= 2 else { uncover(); return }
     busy = true
     Task { await animate(from: b) }
   }
@@ -207,7 +234,10 @@ final class Motion {
       if let img {
         before = Snap(display: did, bounds: bounds, image: img, wins: wins)
         preload(before!)
+        // N came while the picture was being taken: cover now if the window hasn't shown up yet
+        if coverWhenReady, Set(windows(on: bounds).map(\.id)) == Set(wins.map(\.id)) { cover(before!) }
       }
+      coverWhenReady = false
       log("before: \(wins.count) windows, \(Int(Date().timeIntervalSince(t) * 1000)) ms")
       await captureDesktop(did)
     }
@@ -278,6 +308,7 @@ final class Motion {
 
   private func uncover() {
     coveredAt = nil
+    chain = false
     before = nil
     for (_, root) in overlays.values { clear(root) }
     log("uncovered")
@@ -290,12 +321,14 @@ final class Motion {
   }
 
   private func animate(from b: Snap) async {
-    defer { busy = false; before = nil; coveredAt = nil; if cmdDown { capture() } }
+    var next: Snap?   // set when another ⌘N/W/Q came during this animation
+    defer {
+      busy = false
+      if let n = next { before = n; preload(n); cover(n) } else { uncover() }
+    }
     guard let (_, root) = overlay(b.display), let curtain = curtain(b.display) else { return }
     let t0 = Date()
-
-    // 1. Cover the display with the before picture, if the shortcut didn't already.
-    if coveredAt == nil { cover(b) }
+    // 1. The display is already covered with the before picture (by the shortcut, or the last animation).
 
     // 2. Wait for Rift to tile: some window has moved since the change (a new window first shows at
     //    its own size, a closed one leaves the others where they were), no two windows overlap, and
@@ -335,7 +368,9 @@ final class Motion {
     }
     log("settled \(Int(settled * 1000)) ms, captured \(Int(Date().timeIntervalSince(t0) * 1000)) ms")
 
-    // 4. Animate.
+    // 4. Animate. Every window keeps its real border (JankyBorders draws it just outside the frame, so
+    //    the pictures are cropped that much wider). A window that changes size shows its new content
+    //    at its real size, clipped by the moving frame, like a live resize, rather than stretched.
     let style = Borders.load()
     let oldFrames = Dictionary(b.wins.map { ($0.id, $0.frame) }, uniquingKeysWith: { x, _ in x })
     let newIDs = Set(after.map(\.id))
@@ -345,17 +380,15 @@ final class Motion {
     bg.frame = root.bounds; bg.contents = imgB; bg.contentsScale = a.scale
     root.addSublayer(bg)
 
-    func card(_ img: CGImage?, _ frame: CGRect, active: Bool) -> CALayer {
+    let bw = style.width
+    /// A window exactly as it is on screen, border included.
+    func card(_ snap: Snap, _ frame: CGRect) -> CALayer {
       let l = CALayer()
-      let bw = style.width
-      l.frame = local(frame, b.bounds).insetBy(dx: -bw, dy: -bw)
-      l.contents = img
-      l.contentsScale = a.scale
+      let r = frame.insetBy(dx: -bw, dy: -bw)
+      l.frame = local(r, b.bounds)
+      l.contents = snap.crop(r)
+      l.contentsScale = snap.scale
       l.contentsGravity = .resize
-      l.borderWidth = bw
-      l.borderColor = active ? style.active : style.inactive
-      l.cornerRadius = 10
-      l.masksToBounds = true
       return l
     }
     func anim(_ key: String, from: Any?, to: Any?, _ dur: Double, _ fn: CAMediaTimingFunction) -> CABasicAnimation {
@@ -364,24 +397,41 @@ final class Motion {
       return x
     }
 
+    func move(_ l: CALayer, from o: CGRect) {
+      l.add(anim("position", from: NSValue(point: CGPoint(x: o.midX, y: o.midY)), to: NSValue(point: CGPoint(x: l.frame.midX, y: l.frame.midY)),
+                 Timing.windows, Curve.easeOutQuint), forKey: "p")
+      l.add(anim("bounds.size", from: NSValue(size: o.size), to: NSValue(size: l.bounds.size), Timing.windows, Curve.easeOutQuint), forKey: "s")
+    }
+
     // back to front, so the front window ends up on top
-    for (i, w) in after.enumerated().reversed() {
-      let l = card(a.crop(w.frame), w.frame, active: i == 0)
-      root.addSublayer(l)
-      if let old = oldFrames[w.id] {
-        if old != w.frame {
-          let o = local(old, b.bounds).insetBy(dx: -style.width, dy: -style.width)
-          l.add(anim("position", from: NSValue(point: CGPoint(x: o.midX, y: o.midY)), to: NSValue(point: CGPoint(x: l.frame.midX, y: l.frame.midY)),
-                     Timing.windows, Curve.easeOutQuint), forKey: "p")
-          l.add(anim("bounds.size", from: NSValue(size: o.size), to: NSValue(size: l.bounds.size), Timing.windows, Curve.easeOutQuint), forKey: "s")
-        }
-      } else {   // opened: popin 87% + fade in
+    for w in after.reversed() {
+      guard let old = oldFrames[w.id] else {   // opened: popin 87% + fade in
+        let l = card(a, w.frame)
+        root.addSublayer(l)
         l.add(anim("transform.scale", from: Timing.popin, to: 1, Timing.windowsIn, Curve.easeOutQuint), forKey: "in")
         l.add(anim("opacity", from: 0, to: 1, Timing.fadeIn, Curve.almostLinear), forKey: "fade")
+        continue
       }
+      guard old != w.frame else { root.addSublayer(card(a, w.frame)); continue }   // unchanged: pixel-identical
+      // moved or resized: the border (its real color) and the content, clipped, animated together
+      let border = CALayer()
+      border.frame = local(w.frame.insetBy(dx: -bw, dy: -bw), b.bounds)
+      border.borderWidth = bw
+      border.borderColor = a.color(at: CGPoint(x: w.frame.midX, y: w.frame.minY - bw / 2)) ?? style.inactive
+      border.cornerRadius = bw * 2
+      let content = CALayer()
+      content.frame = local(w.frame, b.bounds)
+      content.contents = a.crop(w.frame)
+      content.contentsScale = a.scale
+      content.contentsGravity = .topLeft
+      content.masksToBounds = true
+      content.backgroundColor = a.color(at: CGPoint(x: w.frame.maxX - 4, y: w.frame.maxY - 4))
+      root.addSublayer(border); root.addSublayer(content)
+      move(border, from: local(old.insetBy(dx: -bw, dy: -bw), b.bounds))
+      move(content, from: local(old, b.bounds))
     }
     for w in b.wins where !newIDs.contains(w.id) {   // closed: popin 87% out + fade out, on top
-      let l = card(b.crop(w.frame), w.frame, active: false)
+      let l = card(b, w.frame)
       l.opacity = 0
       root.addSublayer(l)
       l.add(anim("transform.scale", from: 1, to: Timing.popin, Timing.windowsOut, Curve.linear), forKey: "out")
@@ -390,8 +440,11 @@ final class Motion {
     CATransaction.commit()
 
     try? await Task.sleep(nanoseconds: UInt64((max(Timing.windows, Timing.windowsIn) + 0.02) * 1e9))
+    // Another shortcut came meanwhile: stay covered on the picture of this result (exactly how the
+    // screen was before that change) and let the next animation start from it.
+    if chain { chain = false; next = a }
     clear(root)
-    log("done \(Int(Date().timeIntervalSince(t0) * 1000)) ms")
+    log("done \(Int(Date().timeIntervalSince(t0) * 1000)) ms\(next != nil ? ", chaining" : "")")
   }
 
   private func clear(_ root: CALayer) {
