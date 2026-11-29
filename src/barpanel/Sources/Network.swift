@@ -210,8 +210,15 @@ final class WifiQR: ObservableObject {
 
 final class KeyOverlay: NSWindow {
   var onEscape: (() -> Void)?
+  var onReturn: (() -> Void)?
   override var canBecomeKey: Bool { true }
-  override func keyDown(with e: NSEvent) { if e.keyCode == 53 { onEscape?() } else { super.keyDown(with: e) } }
+  override func keyDown(with e: NSEvent) {
+    switch e.keyCode {
+    case 53: onEscape?()
+    case 36, 76: onReturn?()
+    default: super.keyDown(with: e)
+    }
+  }
 }
 
 struct WifiQRCard: View {

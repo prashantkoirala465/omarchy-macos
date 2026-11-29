@@ -9,10 +9,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Wi-Fi panel: Omarchy's **DNS provider** row (DHCP, Cloudflare, Google, Custom) and a **share
   button** that shows a QR code for the current network, with *Show password*. macOS asks to unlock
   the keychain to read the password, as its own Wi-Fi settings do.
+- Wi-Fi panel: Omarchy's **speed test**: download and upload gauges on a dark overlay with live
+  readings and *Run again* (measured against Cloudflare's speed endpoints). Replaces the Terminal
+  `networkQuality` run.
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
 ### Changed
-- Toggles in the panels take the theme's accent color when on.
 - The Omarchy logo opens OmaCast. The Omarchy menu panel was removed (it was slow).
 - The shell prompt is Omarchy's Starship config, which uses the terminal's colors and follows
   every theme.

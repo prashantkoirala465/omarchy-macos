@@ -51,6 +51,8 @@ How the pieces fit together, and where each one lives once installed.
   `networksetup`). The share card builds the `WIFI:` QR code natively; the password comes from the
   System keychain, which macOS asks you to unlock. `barpanel wifi-qr demo` shows it with a made-up
   network, for screenshots.
+- **Speed test:** Omarchy's gauge overlay. Six parallel streams download from, then upload to,
+  `speed.cloudflare.com` (1 s warm-up, 5 s measured each way). `barpanel speedtest` opens it.
 - **Agents:** reads `~/.local/state/omarchy/agents/usage/claude.json`, written by `agent-usage`
   from local Claude Code transcripts. It uses no network and no credentials.
 

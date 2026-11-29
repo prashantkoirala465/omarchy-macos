@@ -416,7 +416,7 @@ struct NetworkPanel: View {
             }
             OIconButton(icon: 0xF04C5, size: 19.5, help: "Run a speed test") {
               PanelController.shared.close()
-              sh("open -na Alacritty --args -e sh -c 'networkQuality -v; echo; read -n 1 -s -p \"Press any key to close\"'")
+              SpeedTest.shared.show()
             }
           }
           OToggle(isOn: m.on) { v in
