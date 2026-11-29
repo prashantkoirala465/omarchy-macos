@@ -31,4 +31,4 @@ codesign --force --sign - "$APP" >/dev/null 2>&1
 mkdir -p "$HOME/.local/bin"
 ln -sf "$APP/Contents/MacOS/barpanel" "$HOME/.local/bin/barpanel"
 echo "built $APP"
-clang -O2 -framework CoreFoundation "$(dirname "$0")/ctl/bp.c" -o "$HOME/.local/bin/bp"
+clang -O2 -framework CoreFoundation ctl/bp.c -o "$HOME/.local/bin/bp"
