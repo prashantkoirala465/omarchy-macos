@@ -33,9 +33,14 @@ run_on_start = [
 hot_reload = true
 
 [settings.layout]
-mode = "traditional" # i3-style tiles, like AeroSpace
+# Omarchy's dwindle layout: a new window splits the focused one in half, side by side when it's
+# wide and stacked when it's tall (Alt+/ flips a split, like dwindle's togglesplit).
+mode = "bsp"
 window_insertion_point = "next_to_selection"
 exit_fullscreen_on_move_focus = false
+
+[settings.layout.bsp]
+split_by_aspect_ratio = true
 
 [settings.layout.traditional]
 equalize_nodes = true

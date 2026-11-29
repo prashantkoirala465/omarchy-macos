@@ -28,6 +28,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
 ### Changed
+- **Dwindle layout**, like Omarchy: Rift's `bsp` mode with `split_by_aspect_ratio`, so a new window
+  splits the focused one side by side when it's wide and stacked when it's tall. Alt+/ flips a split.
 - **Window animations on**, with Omarchy's Hyprland timing: windows glide into place in 0.3 s on
   easeOutQuint at the display's refresh rate. Workspace switches stay instant, as in Omarchy.
   Turn them off with `animate = false` in `~/.config/rift/config.toml`.

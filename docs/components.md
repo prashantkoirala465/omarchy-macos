@@ -19,6 +19,8 @@ How the pieces fit together, and where each one lives once installed.
 ## Rift: tiling window manager
 - **Config:** `~/.config/rift/config.toml` (source: [config/rift/config.toml](../config/rift/config.toml)).
 - 16 virtual workspaces in `global` mode, assigned to the built-in or external display.
+- Layout is Omarchy's dwindle (`bsp` + `split_by_aspect_ratio`): each new window halves the focused one
+  along its longer side.
 - Window animations use Omarchy's Hyprland timing (`default/hypr/looknfeel.lua`): 0.3 s, easeOutQuint,
   full refresh rate. Workspace switches aren't animated, as in Omarchy.
 - App rules send apps to their workspace and focus it (`focus = true`).
