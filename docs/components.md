@@ -25,7 +25,7 @@ How the pieces fit together, and where each one lives once installed.
   the new window's first frame and Rift's snap happen out of sight. Once the windows settle it
   screenshots them in place and animates the pictures with Core Animation (moves 0.3 s easeOutQuint,
   opening windows pop in from 87% and fade in, closing ones shrink and fade out), then uncovers the
-  real windows. It needs Screen Recording permission. Limits: it adds about 0.15 s before the motion
+  real windows. It needs Screen Recording permission, granted again after a rebuild. Limits: it adds about 0.15 s before the motion
   starts, apps that redraw slowly (a TUI reflowing) change at the hand-off, and only ⌘N/⌘W/⌘Q
   are covered. `MOTION_DEBUG=1` logs timings.
 - Layout is Omarchy's dwindle (`bsp` + `split_by_aspect_ratio`): each new window halves the focused one

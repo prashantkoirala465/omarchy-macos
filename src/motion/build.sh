@@ -20,6 +20,6 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-# A fixed designated requirement, so the Screen Recording permission survives rebuilds.
-codesign --force --sign - -r='designated => identifier "local.motion"' "$APP" >/dev/null 2>&1
+# Ad-hoc signature (tied to this exact binary): after a rebuild, macOS asks for Screen Recording again.
+codesign --force --sign - "$APP" >/dev/null 2>&1
 echo "built $APP"
