@@ -6,8 +6,12 @@
 #   9:"B" 10:"E" 11:"M" 12:"N" 13:"P" 14:"T" 15:"V"
 
 [settings]
-# Snappy: no animations
-animate = false
+# Omarchy's window motion (default/hypr/looknfeel.lua): windows move in ~0.3 s on
+# easeOutQuint (cubic-bezier(0.23, 1, 0.32, 1)); workspace switches stay instant, as in Omarchy.
+animate = true
+animation_duration = 0.3
+animation_fps = 0.0                 # follow each display's refresh rate (120 Hz on ProMotion)
+animation_easing = "ease_out_quint"
 
 # Manage every Space automatically (Rift's default is opt-in per Space)
 default_disable = false
