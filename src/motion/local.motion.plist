@@ -11,6 +11,6 @@
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ProcessType</key><string>Interactive</string>
-  <key>StandardErrorPath</key><string>/tmp/motion___USER__.err.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/motion.err.log</string>
 </dict>
 </plist>
