@@ -40,7 +40,7 @@ How the pieces fit together, and where each one lives once installed.
 - **Source:** [src/barpanel](../src/barpanel). Built to `~/Applications/BarPanel.app`, run by the
   `local.barpanel` LaunchAgent.
 - Draws every panel with Omarchy's metrics (from `shell/Ui/*.qml`): calendar, audio, network,
-  Bluetooth, power, display, weather, media, agents, the Omarchy menu and the theme picker.
+  Bluetooth, power, display, weather, media, agents and the theme picker.
 - Reads the palette from `~/.local/state/theme/palette.json`.
 - **IPC:** `bp <command>` is a ~30 KB C client that posts a distributed notification, used for
   instant clicks. `barpanel <command>` does the same with more commands, e.g. `kbd +` for the
@@ -84,7 +84,7 @@ How the pieces fit together, and where each one lives once installed.
 | `~/.local/share/omarchy-macos` | this repo |
 | `~/.local/bin` | commands: `theme`, `omarchy-macos`, `rift-*`, `agent-usage`, `borders`, `bp`, `barpanel`, `omacast` |
 | `~/Applications/BarPanel.app`, `OmaCast.app` | the native apps |
-| `~/.config/{rift,sketchybar,alacritty,borders,themes}` | configs and themes |
+| `~/.config/{rift,sketchybar,alacritty,borders,themes}`, `~/.config/starship.toml` | configs and themes |
 | `~/.local/state/theme` | current theme, generated palette |
 | `~/.local/state/omarchy-macos` | install backups and build logs |
 | `~/Library/LaunchAgents/local.{barpanel,omacast,borders}.plist` | services |

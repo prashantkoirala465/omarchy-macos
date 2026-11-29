@@ -33,7 +33,7 @@ step_preflight() {
 step_packages() {
   step "Installing packages (Brewfile)"
   $BREW bundle --file="$OM_REPO/Brewfile" || die "brew bundle failed — see the output above."
-  ok "Rift, SketchyBar, media-control, Python, jq, btop, JetBrains Mono Nerd Font"
+  ok "Rift, SketchyBar, Starship, media-control, Python, jq, btop, JetBrains Mono Nerd Font"
 
   if [[ -n $OM_WITH_APPS ]]; then
     $BREW bundle --file="$OM_REPO/Brewfile.apps" || warn "Some optional apps failed to install."
@@ -109,6 +109,10 @@ step_files() {
     print -r -- 'export PATH="$HOME/.local/bin:$PATH"   # omarchy-macos' >> "$HOME/.zshrc"
     dim "added ~/.local/bin to PATH in ~/.zshrc"
   fi
+  if ! grep -qs 'starship init zsh' "$HOME/.zshrc"; then
+    print -r -- 'eval "$(starship init zsh)"   # omarchy-macos: Omarchy prompt' >> "$HOME/.zshrc"
+    dim "enabled the Starship prompt in ~/.zshrc"
+  fi
 
   step "Installing themes"
   mkdir -p "$HOME/.config/themes"
@@ -127,7 +131,7 @@ step_configs() {
     install_file "$src" "$HOME/.config/$rel"
   done
   chmod +x "$HOME/.config/sketchybar/sketchybarrc" "$HOME/.config/sketchybar/plugins/"*.sh
-  ok "Rift, SketchyBar, Alacritty → ~/.config"
+  ok "Rift, SketchyBar, Alacritty, Starship → ~/.config"
   [[ -d $OM_BACKUP ]] && dim "your previous files were backed up to ${OM_BACKUP/#$HOME/~}"
 }
 

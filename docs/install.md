@@ -41,11 +41,11 @@
 | Step | What happens |
 |---|---|
 | Preflight | checks the Mac, installs Command Line Tools and Homebrew if missing |
-| Packages | `brew bundle` ([Brewfile](../Brewfile)): Rift, SketchyBar, media-control, Python, jq, btop, JetBrains Mono Nerd Font. Downloads the official Alacritty release (Homebrew's cask is disabled) and the Omarchy logo font |
+| Packages | `brew bundle` ([Brewfile](../Brewfile)): Rift, SketchyBar, Starship, media-control, Python, jq, btop, JetBrains Mono Nerd Font. Downloads the official Alacritty release (Homebrew's cask is disabled) and the Omarchy logo font |
 | Build | clones JankyBorders, applies [the macOS 27 patch](../patches/jankyborders-mission-control.patch), builds it. Compiles **BarPanel** and **OmaCast** into `~/Applications` |
 | Commands | `theme`, `omarchy-macos`, the workspace helpers and `agent-usage` go to `~/.local/bin` (added to `PATH`) |
 | Themes | 25 themes go to `~/.config/themes`; the wallpapers are downloaded from [omarchy-themes-backgrounds](https://github.com/omacom/omarchy-themes-backgrounds) |
-| Configs | Rift, SketchyBar and Alacritty configs go to `~/.config`. **Existing files are backed up** to `~/.local/state/omarchy-macos/backups/<date>/` first |
+| Configs | Rift, SketchyBar, Alacritty and Starship configs go to `~/.config`; the Starship prompt is enabled in `~/.zshrc`. **Existing files are backed up** to `~/.local/state/omarchy-macos/backups/<date>/` first |
 | Services | LaunchAgents for BarPanel, OmaCast and borders; `brew services` for SketchyBar; `rift service` for Rift. All start at login |
 | macOS | the questions above |
 | Theme | applies your theme (default `tokyo-night`) |
@@ -76,8 +76,6 @@ macOS asks the first time each part needs something. You can also grant them up 
 omarchy-macos update             # pull, rebuild apps, update commands + themes; keeps your configs
 omarchy-macos update --configs   # also reset configs to the repo's (yours are backed up first)
 ```
-
-Or use the Omarchy menu → Update → omarchy-macos.
 
 ## Checking an install
 

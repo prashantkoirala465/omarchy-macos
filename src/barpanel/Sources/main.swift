@@ -5,7 +5,7 @@ import IOBluetooth
 
 // barpanel — native dropdown panels for the SketchyBar top bar.
 //   barpanel --server            run the panel host (launchd runs this)
-//   barpanel toggle <panel>      clock | audio | network | bluetooth | power | display | weather | menu
+//   barpanel toggle <panel>      clock | audio | network | bluetooth | power | display | weather | media | agents | themes
 //   barpanel close | refresh | night | awake | volume +5|-5 | brightness +|-
 
 let kCommand = Notification.Name("local.barpanel.command")
@@ -48,7 +48,7 @@ if args.first == "volume-icon" {
 }
 if args.first != "--server" {
   guard !args.isEmpty else {
-    print("usage: barpanel toggle <clock|audio|network|bluetooth|power|display|weather|menu> | close | refresh | night | awake | volume ±N | brightness ±")
+    print("usage: barpanel toggle <clock|audio|network|bluetooth|power|display|weather|media|agents|themes> | close | refresh | night | awake | volume ±N | brightness ±")
     exit(0)
   }
   DistributedNotificationCenter.default().postNotificationName(kCommand, object: args.joined(separator: " "),
@@ -110,7 +110,6 @@ final class PanelController {
   let calendar = CalendarModel()
   let net = NetModel()
   let bt = BTModel()
-  let menu = MenuModel()
 
   private var window: KeyPanel?
   private var scrim: NSWindow?
@@ -134,7 +133,7 @@ final class PanelController {
   }
   let gap: CGFloat = 5   // Omarchy gapsOut
   let items = ["clock": "clock", "audio": "volume", "network": "wifi", "bluetooth": "bluetooth",
-               "power": "battery", "display": "display", "weather": "weather", "menu": "logo", "media": "media", "agents": "agents"]
+               "power": "battery", "display": "display", "weather": "weather", "media": "media", "agents": "agents"]
 
   func toggle(_ name: String) {
     if current == name { close(); return }
@@ -151,7 +150,6 @@ final class PanelController {
     case "power": return AnyView(PowerPanel())
     case "display": return AnyView(DisplayPanel())
     case "weather": return AnyView(WeatherPanel())
-    case "menu": menu.reset(); return AnyView(MenuPanel(m: menu))
     case "themes": return AnyView(ThemesPanel())
     case "media": MediaModel.shared.poll(); return AnyView(MediaPanel(m: MediaModel.shared))
     case "agents": return AnyView(AgentsPanel(m: AgentsModel.shared))
@@ -193,7 +191,7 @@ final class PanelController {
     w.contentView = host
     window = w
 
-    if name == "menu" || name == "themes", let s = screen {
+    if name == "themes", let s = screen {
       let sc = NSWindow(contentRect: s.frame, styleMask: [.borderless], backing: .buffered, defer: false)
       sc.isOpaque = false
       let bgHex = Palette.shared.hex("background", 0x011423)
@@ -219,7 +217,7 @@ final class PanelController {
     guard let w = window, let host, let s = screen else { return }
     let size = host.fittingSize
     var x: CGFloat, y: CGFloat
-    if current == "menu" || current == "themes" {
+    if current == "themes" {
       x = s.frame.midX - size.width / 2
       y = s.frame.maxY - s.frame.height * 0.22 - size.height
     } else {
@@ -263,7 +261,6 @@ final class PanelController {
       }
       if ev.type == .keyDown {
         if ev.keyCode == 53 { self.close(); return nil }        // esc
-        if self.current == "menu", self.menu.key(ev) { return nil }
         if self.current == "clock" {
           switch ev.keyCode {
           case 123: self.calendar.step(-1); return nil

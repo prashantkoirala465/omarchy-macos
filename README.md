@@ -62,7 +62,7 @@ The [install guide](docs/install.md) covers every prompt.
 | **Launcher** | Walker / oma-cast | **OmaCast**: a native port of [oma-cast](https://github.com/typecraft-dev/oma-cast) on ⌘Space |
 | **Themes** | `omarchy-theme-set` | `theme set <name>`: 25 Omarchy themes, applied to everything live |
 | **Window borders** | Hyprland borders | [JankyBorders](https://github.com/FelixKratz/JankyBorders), patched for macOS 27, colored per theme |
-| **Terminal** | Alacritty | Alacritty, JetBrains Mono Nerd Font, themed |
+| **Terminal** | Alacritty + Starship | Alacritty, JetBrains Mono Nerd Font, Omarchy's Starship prompt, themed |
 
 ### Workspaces and tiling
 - **16 workspaces:** `1`–`9` plus `B` (browser), `E` (media), `M` (messages), `N` (notes),
@@ -85,7 +85,8 @@ native panel styled like Omarchy's:
 - **Now Playing:** any app's media, Chrome/YouTube included, with art, seek and controls
 - **Agents:** Claude Code usage, today and this week
 - **Tray drawer:** hover <kbd>‹</kbd> to reveal hidden icons
-- **Omarchy menu:** apps, themes, settings, updates, power
+
+Click the Omarchy logo to open OmaCast.
 
 ### OmaCast (⌘Space)
 A Raycast-style launcher built from oma-cast's own engine:

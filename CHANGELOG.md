@@ -5,6 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The Omarchy logo opens OmaCast. The Omarchy menu panel was removed (it was slow).
+- The shell prompt is Omarchy's Starship config, which uses the terminal's colors and follows
+  every theme.
+- Removed the duplicate "Color Picker" command that opened Digital Color Meter; *Pick Color* remains.
+
 ### Security
 - The Chrome policy helper now validates its whole argument (a multi-line value could add extra
   policy keys). **If you set up Chrome theming before this fix, run `theme-setup-chrome` again.**

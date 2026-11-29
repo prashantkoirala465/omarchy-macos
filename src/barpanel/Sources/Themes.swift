@@ -139,3 +139,8 @@ enum Wallpaper {
     return (try? data.write(to: URL(fileURLWithPath: path))) != nil
   }
 }
+
+func currentTheme() -> String {
+  let f = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/state/theme/current")
+  return (try? String(contentsOf: f, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "tokyo-night"
+}

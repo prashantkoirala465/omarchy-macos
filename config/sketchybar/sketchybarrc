@@ -28,7 +28,7 @@ sketchybar --default updates=when_shown \
 # ================= LEFT: menu, workspaces =================
 sketchybar --add item logo left \
            --set logo icon=$'' icon.font="omarchy:Regular:$ICON.0" label.drawing=off \
-                      click_script='[[ $BUTTON == right ]] && open -na Alacritty || '"$BP"' toggle menu'
+                      click_script='[[ $BUTTON == right ]] && open -na Alacritty || $HOME/.local/bin/omacast toggle'
 
 sketchybar --add event rift_update
 for i in {0..15}; do

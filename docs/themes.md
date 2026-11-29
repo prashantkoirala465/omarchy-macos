@@ -8,7 +8,7 @@ theme bg next / prev    # cycle the current theme's wallpapers
 theme current
 ```
 
-You can also pick themes from OmaCast (type "theme"), the Omarchy menu → Style, or <kbd>⌘ʳY</kbd>.
+You can also pick themes from OmaCast (type "theme") or with <kbd>⌘ʳY</kbd>.
 
 ## Included themes
 
@@ -24,6 +24,7 @@ the theme's accent color.
 | App | How |
 |---|---|
 | Alacritty | `~/.config/alacritty/themes/current.toml` (live reload) |
+| Shell prompt | Omarchy's Starship prompt uses the terminal's colors, so it changes with Alacritty |
 | Top bar | `~/.config/sketchybar/colors.sh` + reload |
 | Panels, OmaCast | `~/.local/state/theme/palette.json`, then both are told to recolor |
 | Window borders | `~/.config/borders/bordersrc`, using the theme's Hyprland border colors when it has them |

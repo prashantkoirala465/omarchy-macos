@@ -70,7 +70,7 @@ Empty workspaces can't be switched to, as in Omarchy: <kbd>⌥E</kbd> does nothi
 | <kbd>‹</kbd> tray | pin the drawer open | hover: show hidden icons |
 | Battery | power panel | right-click: show/hide the percentage |
 | Bluetooth | Bluetooth panel | right-click: Bluetooth on/off |
-| Omarchy logo | Omarchy menu | right-click: new terminal |
+| Omarchy logo | OmaCast | right-click: new terminal |
 
 ## OmaCast
 

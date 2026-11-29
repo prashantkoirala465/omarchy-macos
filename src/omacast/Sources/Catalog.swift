@@ -62,7 +62,6 @@ enum Catalog {
       Cmd(id: "capture.screenshot-window", title: "Screenshot Window", crumbs: ["Capture"], glyph: 0xF0100, run: "screencapture -i -w -c"),
       Cmd(id: "capture.screenshot-display", title: "Screenshot Display", crumbs: ["Capture"], glyph: 0xF0100, run: "screencapture \"$HOME/Desktop/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png\""),
       Cmd(id: "capture.screenrecord", title: "Screen Recording", crumbs: ["Capture"], glyph: 0xF0A1E, run: "open -b com.apple.screencaptureui", keywords: ["record", "video"]),
-      Cmd(id: "capture.color", title: "Color Picker", crumbs: ["Capture"], glyph: 0xF0266, run: "open -a 'Digital Color Meter'"),
       // Setup
       Cmd(id: "setup.rift", title: "Rift Config", crumbs: ["Setup"], glyph: 0xF0493, run: "open -a Zed \"$HOME/.config/rift/config.toml\"", keywords: ["keybindings", "window manager"]),
       Cmd(id: "setup.bar", title: "Bar Config", crumbs: ["Setup"], glyph: 0xF0493, run: "open -a Zed \"$HOME/.config/sketchybar\"", keywords: ["sketchybar"]),
