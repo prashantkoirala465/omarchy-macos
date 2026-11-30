@@ -6,12 +6,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- **Motion (prototype, off by default):** Hyprland-style window animations without touching SIP.
-  On ⌘N / ⌘W / ⌘Q it freezes the screen on a picture, lets Rift snap underneath, then animates
-  pictures of the windows to their new places with Omarchy's timings (0.3 s easeOutQuint, pop-in
-  from 87%). `omarchy-motion on|off`; needs Screen Recording permission. See docs/components.md.
-  Repeated ⌘N chains animations under one cover; windows keep their real borders; resizing windows
-  aren't stretched; a missed shortcut snaps instead of flashing twice.
 - **OSD:** Omarchy's on-screen display for the keyboard backlight shortcut (macOS shows no HUD for
   it) and scripts: `barpanel osd <volume|brightness|keyboard|mic> <percent>`. Volume and brightness
   keep macOS's own HUD, which can't be turned off, so they don't get a second one.

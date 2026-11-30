@@ -19,22 +19,6 @@ How the pieces fit together, and where each one lives once installed.
 ## Rift: tiling window manager
 - **Config:** `~/.config/rift/config.toml` (source: [config/rift/config.toml](../config/rift/config.toml)).
 - 16 virtual workspaces in `global` mode, assigned to the built-in or external display.
-- **Motion** (prototype, `omarchy-motion on|off`, source in `src/motion`): Rift can't animate smoothly
-  (it resizes apps' windows every frame), so Motion fakes it the way a compositor would. When ⌘ goes
-  down it screenshots the display; when N, W or Q follows, it covers the display with that picture, so
-  the new window's first frame and Rift's snap happen out of sight. Once the windows settle it
-  screenshots them in place and animates the pictures with Core Animation (moves 0.3 s easeOutQuint,
-  opening windows pop in from 87% and fade in, closing ones shrink and fade out), then uncovers the
-  real windows. Repeated shortcuts chain: the cover stays up and each change animates from where the
-  last one ended. Unchanged windows are pixel-identical pictures (real borders, no blink); resized
-  ones show their new content at true size, clipped by the moving frame. If a shortcut comes too
-  late to cover in time, Motion lets Rift snap rather than replay the change. It needs Screen
-  Recording and Input Monitoring (a listen-only key tap for ⌘N/⌘W/⌘Q). `omarchy-motion on` creates a
-  local code-signing identity in the login keychain (`src/motion/make-identity.sh`: the key never
-  leaves the keychain, the certificate is limited to code signing), so the permissions survive
-  rebuilds. Without it, Motion is signed ad hoc and every rebuild asks again. Limits: about 0.1–0.15 s of stillness
-  before each motion, apps that redraw slowly (a TUI reflowing) change at the hand-off, and only
-  ⌘N/⌘W/⌘Q are covered. `MOTION_DEBUG=1` logs timings.
 - Layout is Omarchy's dwindle (`bsp` + `split_by_aspect_ratio`): each new window halves the focused one
   along its longer side.
 - Window animations are off: Rift can only animate by resizing apps' windows every frame, which
