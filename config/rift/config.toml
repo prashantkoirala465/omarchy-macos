@@ -182,9 +182,9 @@ app_rules = [
   { app_id = "com.apple.chess", workspace = "E", focus = true },
 
   # --- 1: System & utilities (some floating) ---
-  { app_id = "com.apple.systempreferences", workspace = "1", floating = true },
-  { app_id = "com.apple.Passwords", workspace = "1", floating = true },
-  { app_id = "com.apple.calculator", workspace = "1", floating = true },
+  { app_id = "com.apple.systempreferences", workspace = "1", floating = true, focus = true },
+  { app_id = "com.apple.Passwords", workspace = "1", floating = true, focus = true },
+  { app_id = "com.apple.calculator", workspace = "1", floating = true, focus = true },
   { app_id = "com.apple.AppStore", workspace = "1", focus = true },
   { app_id = "com.apple.Dictionary", workspace = "1", focus = true },
   { app_id = "com.apple.clock", workspace = "1", focus = true },
