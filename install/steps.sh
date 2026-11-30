@@ -72,7 +72,8 @@ step_build() {
   step "Building native apps"
   mkdir -p "$OM_BIN" "$HOME/Applications"
 
-  # JankyBorders, patched so borders don't linger in Mission Control on macOS 27.
+  # JankyBorders, patched so borders don't linger in Mission Control on macOS 27, and so they hug
+  # the rounded corners of windows that don't report a corner radius (Alacritty).
   local jb="$HOME/.local/src/JankyBorders" pin="a7297ca"
   mkdir -p "$OM_STATE"
   if [[ ! -d $jb/.git ]]; then
@@ -82,7 +83,8 @@ step_build() {
     cd "$jb"
     git fetch --quiet origin 2>/dev/null || true
     git reset --quiet --hard "$pin"
-    git -c user.name=omarchy-macos -c user.email=omarchy-macos@localhost am --quiet "$OM_REPO/patches/jankyborders-mission-control.patch"
+    git -c user.name=omarchy-macos -c user.email=omarchy-macos@localhost am --quiet \
+      "$OM_REPO/patches/jankyborders-mission-control.patch" "$OM_REPO/patches/jankyborders-corner-radius.patch"
     make >"$OM_STATE/build-borders.log" 2>&1
   ) || die "JankyBorders build failed — see ${OM_STATE/#$HOME/~}/build-borders.log"
   install_file "$jb/bin/borders" "$OM_BIN/borders" 755

@@ -31,6 +31,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Dwindle layout**, like Omarchy: Rift's `bsp` mode with `split_by_aspect_ratio`, so a new window
   splits the focused one side by side when it's wide and stacked when it's tall. Alt+/ flips a split.
 - No window animations: windows snap into place.
+- Window borders hug the rounded corners of terminal windows. Alacritty reports no corner radius,
+  so JankyBorders used 9 pt instead of the 16 pt macOS draws, leaving a gap at each corner.
 - The Dock never slides out and is emptied and shrunk to a sliver, since Mission Control always
   shows it. The old Dock layout is saved to `~/.local/state/omarchy-macos/dock-backup.plist`.
 - Alacritty opens new windows small instead of maximized, so ⌘N no longer covers the screen with an

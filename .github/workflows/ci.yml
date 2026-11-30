@@ -58,5 +58,5 @@ jobs:
           git clone --quiet https://github.com/FelixKratz/JankyBorders.git /tmp/jb
           cd /tmp/jb
           git reset --hard a7297ca
-          git -c user.name=ci -c user.email=ci@localhost am "$GITHUB_WORKSPACE/patches/jankyborders-mission-control.patch"
+          git -c user.name=ci -c user.email=ci@localhost am "$GITHUB_WORKSPACE/patches/jankyborders-mission-control.patch" "$GITHUB_WORKSPACE/patches/jankyborders-corner-radius.patch"
           make

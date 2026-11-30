@@ -1,0 +1,31 @@
+From 552a8fc4af7612ddd572bc77bf453b9d2ba7d168 Mon Sep 17 00:00:00 2001
+From: omarchy-macos <omarchy-macos@localhost>
+Date: Mon, 30 Nov 2026 16:50:18 +0545
+Subject: [PATCH] round borders with 16 pt when a window reports no corner
+ radius
+
+Alacritty without a title bar reports a radius of 0 but is drawn with
+the system's 16 pt corners, so the 9 pt fallback left a gap at each
+corner.
+---
+ src/windows.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/windows.c b/src/windows.c
+index eb76812..0bcf746 100644
+--- a/src/windows.c
++++ b/src/windows.c
+@@ -72,7 +72,9 @@ bool windows_window_create(struct table* windows, uint32_t wid, uint64_t sid) {
+             }
+             if (radii_ref) CFRelease(radii_ref);
+           }
+-          radius = radius > 0 ? radius : 9;
++          // Windows that report no radius (Alacritty without a title bar) are still drawn with
++          // the system's 16 pt corners on macOS 26 and later.
++          radius = radius > 0 ? radius : 16;
+ 
+           border->radius = radius;
+           border->inner_radius = radius + 1;
+-- 
+2.54.0 (Apple Git-157)
+
