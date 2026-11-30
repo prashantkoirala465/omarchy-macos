@@ -28,7 +28,9 @@
 4. **Answer the questions** (the defaults are what I use):
    - *Hand ⌘Space to OmaCast?* Turns off Spotlight's ⌘Space shortcut so the launcher can have it.
    - *Auto-hide the menu bar and Dock?* The top bar replaces the menu bar, and Spaces stop
-     rearranging themselves, which tiling depends on.
+     rearranging themselves, which tiling depends on. The Dock never slides out, and is emptied
+     of pinned apps and shrunk to a sliver, because Mission Control always shows it. The old layout
+     is saved to `~/.local/state/omarchy-macos/dock-backup.plist`.
    - *Recolor Chrome too?* Only asked if Chrome is installed. Needs your password once.
 5. **Grant permissions** when macOS asks (see below), then **log out and back in** once so every
    service starts cleanly.
