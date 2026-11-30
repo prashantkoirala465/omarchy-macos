@@ -290,6 +290,10 @@ comb1 = "Alt + Shift"
 # macOS Space that the workspace swipe can't get to.
 "Ctrl + Meta + F" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/rift-fullscreen"] }
 "Alt + Tab" = "switch_to_last_workspace"
+# Omarchy-style workspace cycling (SUPER+Tab there): ⌘Tab replaces macOS's app switcher and
+# steps through workspaces that have windows, ⌘⇧Tab goes back.
+"Meta + Tab" = { next_workspace = true }
+"Meta + Shift + Tab" = { prev_workspace = true }
 "comb1 + Tab" = { move_workspace_to_display = { selector = "right", wrap_around = true } }
 "comb1 + Q" = "close_window"
 "comb1 + Space" = "toggle_window_floating"

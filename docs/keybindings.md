@@ -20,6 +20,7 @@ macOS shortcuts. All window and workspace keys live in `~/.config/rift/config.to
 | <kbd>⌥1</kbd> … <kbd>⌥9</kbd> | go to workspace 1–9 |
 | <kbd>⌥B</kbd> <kbd>⌥E</kbd> <kbd>⌥M</kbd> <kbd>⌥N</kbd> <kbd>⌥P</kbd> <kbd>⌥T</kbd> <kbd>⌥V</kbd> | go to Browser · mEdia · Messages · Notes · Programming · Terminal · Visual |
 | <kbd>⌥⇧</kbd> + any of the above | move the focused window to that workspace |
+| <kbd>⌘Tab</kbd> / <kbd>⌘⇧Tab</kbd> | next / previous workspace with windows (replaces the macOS app switcher) |
 | <kbd>⌥Tab</kbd> | back to the previous workspace |
 | <kbd>⌥⇧Tab</kbd> | move this workspace to the other display |
 | 4-finger swipe ← → | previous / next workspace (empty ones are skipped) |

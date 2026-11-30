@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **⌘Tab cycles workspaces**, like SUPER+Tab in Omarchy: ⌘Tab goes to the next workspace that has
+  windows, ⌘⇧Tab to the previous one. It replaces the macOS app switcher.
 - **OSD:** Omarchy's on-screen display for the keyboard backlight shortcut (macOS shows no HUD for
   it) and scripts: `barpanel osd <volume|brightness|keyboard|mic> <percent>`. Volume and brightness
   keep macOS's own HUD, which can't be turned off, so they don't get a second one.
