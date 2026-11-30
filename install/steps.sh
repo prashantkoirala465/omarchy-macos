@@ -178,10 +178,23 @@ step_macos() {
   if ask "Auto-hide the macOS menu bar and Dock (the top bar replaces them)?" y; then
     defaults write NSGlobalDomain _HIHideMenuBar -bool true
     defaults write com.apple.dock autohide -bool true
+    # Never slide out (a 1000 s hover), and shrink to a sliver: Mission Control always shows the
+    # Dock, and no setting can stop that without turning off SIP. Pinned apps are removed (OmaCast
+    # launches apps); the old layout is saved first: `defaults import com.apple.dock <backup>` restores it.
+    mkdir -p "$HOME/.local/state/omarchy-macos"
+    local dockbak="$HOME/.local/state/omarchy-macos/dock-backup.plist"
+    [[ -f $dockbak ]] || defaults export com.apple.dock "$dockbak"
+    defaults write com.apple.dock autohide-delay -float 1000
+    defaults write com.apple.dock autohide-time-modifier -float 0
+    defaults write com.apple.dock tilesize -int 4
+    defaults write com.apple.dock persistent-apps -array
+    defaults write com.apple.dock persistent-others -array
+    defaults write com.apple.dock magnification -bool false
+    defaults write com.apple.dock show-recents -bool false
     # Tiling needs Spaces to stay in order (Mission Control would otherwise reshuffle them).
     defaults write com.apple.dock mru-spaces -bool false
     killall Dock 2>/dev/null || true
-    ok "menu bar + Dock auto-hide, Spaces keep their order"
+    ok "menu bar + Dock hidden, Spaces keep their order"
   fi
 }
 
