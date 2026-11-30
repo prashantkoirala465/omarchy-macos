@@ -97,7 +97,7 @@ sketchybar --add item bluetooth right \
            --subscribe bluetooth mouse.entered mouse.exited
 
 sketchybar --add item tray right \
-           --set tray icon=$'\uf053' icon.font="$FONT:Regular:11.0" label.drawing=off \
+           --set tray icon=$'\uf053' label.drawing=off \
                       script="$PLUGIN_DIR/tray.sh" click_script="$PLUGIN_DIR/tray.sh click" \
            --subscribe tray mouse.entered mouse.exited
 

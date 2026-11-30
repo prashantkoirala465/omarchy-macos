@@ -89,6 +89,24 @@ How the pieces fit together, and where each one lives once installed.
   inactive colors, gradients included, and draws the border over the window's edge (`order=above`)
   so no dark line shows between the border and the window.
 
+## The shell (zsh)
+- `~/.config/omarchy-macos/shell.zsh` is Omarchy's shell ported to zsh, sourced at the top of
+  `~/.zshrc` (your own settings below it win):
+  - history: 32768 entries shared between terminals; ↑/↓ search for what's typed
+  - completion: case-insensitive, with a menu (⇧Tab goes back), rebuilt daily
+  - fzf: ⌃R history, ⌃T files, ⌥C folders (Alacritty sends only ⌥C as Alt, so other ⌥ keys still
+    type é, © and the like); `ff` finds a file with a preview, `eff` opens it
+  - `cd` goes to a real path or jumps with zoxide; `ls`, `lsa`, `lt`, `lta` (eza); `n` (nvim);
+    `g`, `gcm`, `gcam`, `gcad`; `d`; `cx`; `compress` / `decompress`; man pages colored by bat
+  - the window title shows the running command, then the folder
+  - mise for language versions (`mise use node@22`, `mup` upgrades); without a `mise use` it
+    changes nothing, so Homebrew's node and python stay in charge
+- Everything uses the terminal's 16 colors, so it follows `theme set`. Starship's and zoxide's
+  init scripts are cached in `~/.cache/omarchy-macos` (made again when the tool is upgraded): a new
+  shell starts in about 50 ms.
+- `~/.config/git/config` holds Omarchy's git defaults (rebase on pull, auto upstream on push,
+  histogram diffs, rerere, newest branches first). Name and email stay in `~/.gitconfig`.
+
 ## The theme system
 - `~/.local/bin/theme` (Python) reads `~/.config/themes/<name>/colors.toml`, which is Omarchy's
   format. It writes each app's color file and reloads the app. See [themes.md](themes.md).
@@ -103,6 +121,7 @@ How the pieces fit together, and where each one lives once installed.
 | `~/.local/bin` | commands: `theme`, `omarchy-macos`, `omarchy-dns`, `rift-*`, `agent-usage`, `borders`, `bp`, `barpanel`, `omacast` |
 | `~/Applications/BarPanel.app`, `OmaCast.app` | the native apps |
 | `~/.config/{rift,sketchybar,alacritty,borders,themes}`, `~/.config/starship.toml` | configs and themes |
+| `~/.config/omarchy-macos/shell.zsh` | Omarchy's shell: history, completion, fzf, zoxide, aliases (sourced first from `~/.zshrc`) |
 | `~/.config/omarchy-macos/prompt.zsh` | Starship init + Omarchy's blank line between commands (sourced from `~/.zshrc`) |
 | `~/.local/state/theme` | current theme, generated palette |
 | `~/.local/state/omarchy-macos` | install backups and build logs |

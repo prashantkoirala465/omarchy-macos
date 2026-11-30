@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Omarchy's shell** for zsh (`~/.config/omarchy-macos/shell.zsh`, sourced first from `~/.zshrc`):
+  Omarchy's history, case-insensitive completion menu, fzf (⌃R, ⌃T, `ff`, `eff`), zoxide `cd`,
+  aliases and functions, bat man pages and command window titles, all in the theme's colors.
+  Starship, zoxide and mise inits are cached. Installs fzf, fd, lazygit, fastfetch, mise and the
+  zsh plugins. In Alacritty, ⌥C opens fzf's folder search; other ⌥ keys still type special characters.
+- **Omarchy's git defaults** in `~/.config/git/config`.
 - **⌘Tab cycles workspaces**, like SUPER+Tab in Omarchy: ⌘Tab goes to the next workspace that has
   windows, ⌘⇧Tab to the previous one. It replaces the macOS app switcher.
 - **OSD:** Omarchy's on-screen display for the keyboard backlight shortcut (macOS shows no HUD for
@@ -30,6 +36,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
 ### Changed
+- **Terminal** is 97% opaque (was 80%), like Omarchy, so the theme's background color is what
+  you see instead of a wallpaper tint.
+- **Tray drawer** works like Omarchy's: the ‹ chevron and the open drawer are one hover area, so
+  moving the mouse over the icons no longer makes the drawer flicker open and shut. The chevron is
+  drawn at the bar's icon size, like Omarchy's.
 - **Borders** are drawn over the window's edge: a dark line no longer shows between the border
   and the window, and the corners follow the window's curve cleanly.
 - **Dwindle layout**, like Omarchy: Rift's `bsp` mode with `split_by_aspect_ratio`, so a new window

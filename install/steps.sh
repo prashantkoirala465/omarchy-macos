@@ -113,6 +113,12 @@ step_files() {
     print -r -- 'export PATH="$HOME/.local/bin:$PATH"   # omarchy-macos' >> "$HOME/.zshrc"
     dim "added ~/.local/bin to PATH in ~/.zshrc"
   fi
+  if ! grep -qs 'omarchy-macos/shell.zsh' "$HOME/.zshrc"; then
+    # Omarchy's shell goes first, so the user's own settings further down override it
+    { print -r -- 'source "$HOME/.config/omarchy-macos/shell.zsh"   # Omarchy shell (omarchy-macos)'
+      cat "$HOME/.zshrc" 2>/dev/null; } > "$HOME/.zshrc.om-new" && mv "$HOME/.zshrc.om-new" "$HOME/.zshrc"
+    dim "enabled Omarchy's shell in ~/.zshrc (history, completion, fzf, zoxide, aliases)"
+  fi
   if ! grep -qs 'omarchy-macos/prompt.zsh' "$HOME/.zshrc"; then
     # replace a plain starship init with ours (adds the Omarchy spacing between commands)
     sed -i '' '/^eval "\$(starship init zsh)"/d' "$HOME/.zshrc" 2>/dev/null || true
@@ -137,7 +143,7 @@ step_configs() {
     install_file "$src" "$HOME/.config/$rel"
   done
   chmod +x "$HOME/.config/sketchybar/sketchybarrc" "$HOME/.config/sketchybar/plugins/"*.sh
-  ok "Rift, SketchyBar, Alacritty, Starship → ~/.config"
+  ok "Rift, SketchyBar, Alacritty, Starship, shell, git → ~/.config"
   [[ -d $OM_BACKUP ]] && dim "your previous files were backed up to ${OM_BACKUP/#$HOME/~}"
 }
 

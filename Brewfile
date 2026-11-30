@@ -10,4 +10,18 @@ brew "starship"                     # Omarchy's shell prompt
 brew "btop"                         # themed system monitor
 brew "jq"                           # bar scripts read Rift's JSON
 
+# Omarchy's shell (config/omarchy-macos/shell.zsh)
+brew "eza"                          # ls, lt
+brew "zoxide"                       # cd jumps to frequent folders
+brew "bat"                          # ff previews, colored man pages
+brew "fzf"                          # ⌃R history, ⌃T files, ff
+brew "fd"                           # file lists for fzf
+brew "lazygit"                      # git TUI (lg)
+brew "fastfetch"                    # system info
+brew "mise"                         # language versions (node, python, …)
+brew "neovim"                       # n
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "zsh-history-substring-search"
+
 cask "font-jetbrains-mono-nerd-font" # Omarchy's default font
