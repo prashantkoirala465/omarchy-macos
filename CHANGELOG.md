@@ -30,6 +30,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
 ### Changed
+- **Borders** are drawn over the window's edge: a dark line no longer shows between the border
+  and the window, and the corners follow the window's curve cleanly.
 - **Dwindle layout**, like Omarchy: Rift's `bsp` mode with `split_by_aspect_ratio`, so a new window
   splits the focused one side by side when it's wide and stacked when it's tall. Alt+/ flips a split.
 - No window animations: windows snap into place.

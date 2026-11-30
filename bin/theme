@@ -213,6 +213,9 @@ options=(
   style=round
   width=4.0
   hidpi=on
+  # Drawn over the window's edge: below it, macOS's dark window outline showed as a gap between
+  # the border and the window, wider at the corners where the curves differ.
+  order=above
   active_color="{border_spec(active)}"
   inactive_color="{border_spec(inactive)}"
 )
