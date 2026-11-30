@@ -7,7 +7,10 @@ padding.y = 10
 decorations = "Buttonless"
 opacity = 0.8
 blur = true
-startup_mode = "Maximized"
+# Open small: Rift tiles every window anyway, and a maximized window covers the screen for a few
+# frames before Rift shrinks it into its tile, which flickers.
+startup_mode = "Windowed"
+dimensions = { columns = 80, lines = 24 }
 dynamic_title = true
 
 [scrolling]

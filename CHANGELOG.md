@@ -30,8 +30,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Changed
 - **Dwindle layout**, like Omarchy: Rift's `bsp` mode with `split_by_aspect_ratio`, so a new window
   splits the focused one side by side when it's wide and stacked when it's tall. Alt+/ flips a split.
-- Window animations stay off: Rift animates by resizing each app's window every frame, so new
-  windows flicker in. `animate = true` in `~/.config/rift/config.toml` enables them with Omarchy's timing.
+- No window animations: windows snap into place.
+- Alacritty opens new windows small instead of maximized, so ⌘N no longer covers the screen with an
+  empty window before Rift tiles it.
 - `theme` no longer restarts Chrome. The new toolbar color shows the next time you open it.
 - Zed follows the theme: `theme` generates a Zed theme from the palette (color roles from
   Omarchy's VS Code template) and selects it, instead of only switching light/dark.

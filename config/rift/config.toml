@@ -6,13 +6,8 @@
 #   9:"B" 10:"E" 11:"M" 12:"N" 13:"P" 14:"T" 15:"V"
 
 [settings]
-# Off: Rift can only animate by asking each app to resize its window every frame, so the app redraws
-# mid-motion and a new window flickers in. Snapping is cleaner. If you turn it on, these are Omarchy's
-# Hyprland timings (default/hypr/looknfeel.lua): 0.3 s on easeOutQuint.
+# No window animations: windows snap into place.
 animate = false
-animation_duration = 0.3
-animation_fps = 0.0                 # follow each display's refresh rate (120 Hz on ProMotion)
-animation_easing = "ease_out_quint"
 
 # Manage every Space automatically (Rift's default is opt-in per Space)
 default_disable = false
