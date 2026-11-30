@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Omarchy's Neovim**: LazyVim with Omarchy's omarchy-nvim files, set up by `omarchy-nvim-setup`
+  (also run by the installer). Themes ship Omarchy's `neovim.lua` (14 stock themes) or get one
+  generated from Omarchy's aether template, and open Neovims switch live. Replaces the NvChad theme
+  mapping; an NvChad config is backed up to `~/.config/nvim.bak-<date>`.
+- **btop** follows a theme change live (SIGUSR2, like Omarchy).
 - **Omarchy's shell** for zsh (`~/.config/omarchy-macos/shell.zsh`, sourced first from `~/.zshrc`):
   Omarchy's history, case-insensitive completion menu, fzf (⌃R, ⌃T, `ff`, `eff`), zoxide `cd`,
   aliases and functions, bat man pages and command window titles, all in the theme's colors.

@@ -19,7 +19,8 @@ brew "fd"                           # file lists for fzf
 brew "lazygit"                      # git TUI (lg)
 brew "fastfetch"                    # system info
 brew "mise"                         # language versions (node, python, …)
-brew "neovim"                       # n
+brew "neovim"                       # n (Omarchy's LazyVim: omarchy-nvim-setup)
+brew "tree-sitter-cli"              # LazyVim builds its syntax parsers with it
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "zsh-history-substring-search"

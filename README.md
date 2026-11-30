@@ -105,7 +105,7 @@ A Raycast-style launcher built from oma-cast's own engine:
 - the terminal, bar, panels and launcher
 - window borders
 - btop
-- Neovim (NvChad) and Zed (a generated theme)
+- Neovim (Omarchy's LazyVim setup, switching live) and Zed (a generated theme)
 - macOS light/dark mode and the wallpaper
 - Chrome's toolbar (optional)
 

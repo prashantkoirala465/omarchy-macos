@@ -16,8 +16,8 @@ Applying one rewrites, from that palette:
   Top bar    ~/.config/sketchybar/colors.sh             (sketchybar --reload)
   Panels     ~/.local/state/theme/palette.json          (BarPanel re-reads it)
   Borders    ~/.config/borders/bordersrc                 (applied live)
-  btop       ~/.config/btop/themes/current.theme
-  Neovim     NvChad theme in ~/.config/nvim/lua/chadrc.lua
+  btop       ~/.config/btop/themes/current.theme        (running btop reloads, SIGUSR2)
+  Neovim     ~/.local/state/theme/neovim.lua (LazyVim's theme.lua; running Neovims switch live)
   Zed        generated theme ~/.config/zed/themes/omarchy.json (selected in settings.json)
   macOS      light/dark appearance + the theme's wallpapers
   Claude     Claude Code theme ~/.claude/themes/omarchy.json (custom:omarchy, live)
@@ -32,15 +32,6 @@ THEMES = HOME / ".config/themes"
 STATE = HOME / ".local/state/theme"
 WALLS = HOME / ".local/share/theme-wallpapers"
 BREW = "/opt/homebrew/bin"
-
-NVCHAD = {
-    "tokyo-night": "tokyonight", "catppuccin": "catppuccin", "catppuccin-latte": "catppuccin-latte",
-    "everforest": "everforest", "flexoki-light": "flexoki-light", "gruvbox": "gruvbox",
-    "kanagawa": "kanagawa", "nord": "nord", "rose-pine": "rosepine", "matte-black": "vesper",
-    "ristretto": "monekai", "vantablack": "default-dark", "white": "default-light",
-    "hackerman": "radium", "coolnight": "nightowl",
-}
-
 
 def themes():
     return sorted(p.name for p in THEMES.iterdir() if (p / "colors.toml").is_file())
@@ -236,14 +227,26 @@ def btop(c):
     conf = HOME / ".config/btop/btop.conf"
     if conf.exists():
         conf.write_text(re.sub(r'^color_theme = .*$', 'color_theme = "current"', conf.read_text(), flags=re.M))
+    # A running btop reloads its config and theme on SIGUSR2 (Omarchy's omarchy-restart-btop).
+    sh("/usr/bin/pkill", "-USR2", "-x", "btop")
 
 
 def neovim(c):
-    f = HOME / ".config/nvim/lua/chadrc.lua"
-    if not f.exists():
-        return
-    name = NVCHAD.get(c["name"], "one_light" if c["mode"] == "light" else "onedark")
-    f.write_text(re.sub(r'theme = "[^"]*"', f'theme = "{name}"', f.read_text(), count=1))
+    """Omarchy's Neovim (LazyVim): ~/.config/nvim/lua/plugins/theme.lua links to this file. A theme's
+    own neovim.lua names its colorscheme plugin; otherwise Omarchy's neovim.lua.tpl builds one on
+    aether.nvim from colors.toml. Running Neovims see the file change and switch live (Omarchy's
+    theme-hotreload plugin)."""
+    own = THEMES / c["name"] / "neovim.lua"
+    if own.exists():
+        text = own.read_text()
+    else:
+        tpl = Path(__file__).resolve().parent.parent / "share/theme/templates/neovim.lua.tpl"
+        if not tpl.exists():
+            tpl = HOME / ".local/share/theme/templates/neovim.lua.tpl"
+        if not tpl.exists():
+            return
+        text = render_template(tpl.read_text(), c)
+    write(STATE / "neovim.lua", text)
 
 
 def zed(c):

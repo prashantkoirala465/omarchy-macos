@@ -107,6 +107,19 @@ How the pieces fit together, and where each one lives once installed.
 - `~/.config/git/config` holds Omarchy's git defaults (rebase on pull, auto upstream on push,
   histogram diffs, rerere, newest branches first). Name and email stay in `~/.gitconfig`.
 
+## Neovim (Omarchy's LazyVim)
+- `omarchy-nvim-setup` installs Omarchy's Neovim: LazyVim's starter at the commit Omarchy's
+  `omarchy-nvim` package pins, plus that package's files (`share/nvim` in this repo: theme hot
+  reload, all theme colorschemes, transparent background, no animated scrolling, no news popups,
+  no relative numbers, no autoformat). Its Linux-only clipboard module is left out; macOS's
+  clipboard works on its own.
+- `lua/plugins/theme.lua` links to `~/.local/state/theme/neovim.lua`, which `theme` writes. Open
+  Neovims switch colorscheme when the theme changes.
+- An existing LazyVim config keeps your changes; any other config is left alone unless you run
+  `omarchy-nvim-setup --force` (it's moved to `~/.config/nvim.bak-<date>` first). The stock NvChad
+  starter with no plugins installed is replaced.
+- `n` opens Neovim in the current folder; tree-sitter-cli builds the syntax parsers.
+
 ## The theme system
 - `~/.local/bin/theme` (Python) reads `~/.config/themes/<name>/colors.toml`, which is Omarchy's
   format. It writes each app's color file and reloads the app. See [themes.md](themes.md).

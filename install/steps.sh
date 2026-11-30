@@ -222,6 +222,11 @@ step_theme() {
   fi
 }
 
+step_nvim() {
+  step "Neovim (Omarchy's LazyVim)"
+  OM_REPO="$OM_REPO" "$OM_BIN/omarchy-nvim-setup" || warn "Neovim setup failed (run: omarchy-nvim-setup)"
+}
+
 # ================================================================ 8. permissions
 
 step_skills() {

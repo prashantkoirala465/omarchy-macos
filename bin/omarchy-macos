@@ -51,6 +51,7 @@ cmd_install() {
   step_services
   step_macos
   step_theme
+  step_nvim
   step_skills
   step_permissions
   step_done

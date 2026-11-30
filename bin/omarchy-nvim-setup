@@ -1,0 +1,61 @@
+#!/bin/zsh
+# omarchy-nvim-setup [--force] — Omarchy's Neovim on macOS: LazyVim (the starter at the commit
+# Omarchy's omarchy-nvim package pins) plus that package's files (share/nvim in this repo), with
+# lua/plugins/theme.lua linked to the current theme's neovim.lua, which `theme` writes.
+#
+# An existing LazyVim config keeps everything; only Omarchy's files are refreshed. Any other config
+# (NvChad, your own) is left alone unless --force, or unless it's the untouched NvChad starter;
+# then it's moved aside with its plugins and state to *.bak-<date>, the way omarchy-nvim-refresh does.
+set -e
+REPO=${OM_REPO:-$HOME/.local/share/omarchy-macos}
+SRC="$REPO/share/nvim"
+STARTER=803bc181d7c0d6d5eeba9274d9be49b287294d99   # LazyVim/starter, as omarchy-nvim pins it
+CONFIG="$HOME/.config/nvim"
+THEME_LUA="$HOME/.local/state/theme/neovim.lua"
+force=0; [[ ${1:-} == --force ]] && force=1
+
+say() { print -r -- "  $*"; }
+
+is_lazyvim() { grep -qs 'LazyVim/LazyVim' "$CONFIG/lua/config/lazy.lua"; }
+is_stock_nvchad() {
+  [[ $(git -C "$CONFIG" remote get-url origin 2>/dev/null) == *NvChad/starter* ]] &&
+    [[ ! -d $HOME/.local/share/nvim/lazy ]]   # plugins never installed: nothing to lose
+}
+
+if [[ -d $CONFIG ]] && ! is_lazyvim; then
+  if (( force )) || is_stock_nvchad; then
+    stamp=$(date +%Y%m%d-%H%M%S)
+    for d in "$CONFIG" "$HOME/.local/share/nvim" "$HOME/.local/state/nvim" "$HOME/.cache/nvim"; do
+      [[ -e $d ]] && mv "$d" "$d.bak-$stamp" && say "moved ${d/#$HOME/~} to ${d/#$HOME/~}.bak-$stamp"
+    done
+  else
+    say "~/.config/nvim is your own (not LazyVim): left as is. Run omarchy-nvim-setup --force to replace it"
+    say "(it's moved to ~/.config/nvim.bak-<date> first)."
+    exit 0
+  fi
+fi
+
+if [[ ! -d $CONFIG ]]; then
+  tmp=$(mktemp -d)
+  curl -fsSL "https://github.com/LazyVim/starter/archive/$STARTER.tar.gz" | tar -xz -C "$tmp"
+  mv "$tmp/starter-$STARTER" "$CONFIG"
+  rm -rf "$tmp" "$CONFIG/.git"
+  say "LazyVim starter → ~/.config/nvim"
+fi
+
+# Omarchy's files (refreshed every run; your other files in ~/.config/nvim are untouched)
+for f in "$SRC"/**/*(.); do
+  rel=${f#$SRC/}
+  mkdir -p "$CONFIG/${rel:h}"
+  cp "$f" "$CONFIG/$rel"
+done
+mkdir -p "$CONFIG/lua/plugins"
+[[ -s $THEME_LUA ]] || "$HOME/.local/bin/theme" set "$("$HOME/.local/bin/theme" current)" >/dev/null 2>&1 || true
+ln -sfn "$THEME_LUA" "$CONFIG/lua/plugins/theme.lua"
+say "Omarchy's Neovim files, theme.lua → the current theme"
+
+# Download the plugins now, so the first `n` opens ready (as omarchy-nvim ships them cached)
+if command -v nvim >/dev/null; then
+  nvim --headless "+Lazy! sync" +qa >/dev/null 2>&1 || true
+  say "plugins installed"
+fi
