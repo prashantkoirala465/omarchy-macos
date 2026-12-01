@@ -8,7 +8,7 @@ macOS shortcuts. All window and workspace keys live in `~/.config/rift/config.to
 | Keys | Action |
 |---|---|
 | <kbd>⌘Space</kbd> | OmaCast launcher |
-| <kbd>⌘↩</kbd> | new terminal window (Alacritty) |
+| <kbd>⌘↩</kbd> | new terminal window (Alacritty), opened straight into its tile (`term-new`) |
 | <kbd>⌘⇧↩</kbd> | new Chrome window |
 | <kbd>⌘ʳT</kbd> / <kbd>⌘ʳB</kbd> / <kbd>⌘ʳZ</kbd> / <kbd>⌘ʳN</kbd> / <kbd>⌘ʳE</kbd> | open Alacritty / Chrome / Zed / Notes / Music |
 | <kbd>⌘ʳY</kbd> | theme picker |

@@ -212,7 +212,8 @@ comb1 = "Alt + Shift"
 # ============================================================
 [keys]
 # --- ⌘↩ new Alacritty window, ⌘⇧↩ new Chrome window ---
-"Meta + Enter" = { exec = ["/usr/bin/open", "-na", "Alacritty"] }
+# term-new opens the terminal already in the tile Rift will give it (no jump from the centre)
+"Meta + Enter" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/term-new"] }
 "Meta + Shift + Enter" = { exec = ["/usr/bin/open", "-na", "Google Chrome", "--args", "--new-window"] }
 # fn+F1 / fn+F2: keyboard backlight down / up (plain F1/F2 keep screen brightness)
 "F1" = { exec = ["/bin/sh", "-c", "$HOME/.local/bin/barpanel kbd -"] }

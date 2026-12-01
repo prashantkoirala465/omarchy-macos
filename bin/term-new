@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""term-new [alacritty args…] — open a new Alacritty window already in the tile Rift will give it.
+
+macOS centres a new window and Rift moves it into its tile a moment later, so it visibly jumps.
+Hyprland places a window before its first frame; Rift can't, but Alacritty takes a starting
+position and size. This works out the tile the way Rift's bsp layout will (the workspace's
+selected window split in half along its longer side, the new window on the right or below; the
+whole workspace if it's empty) and opens the terminal there, so Rift only nudges it a few pixels.
+If the tile can't be worked out, the terminal opens where macOS puts it and Rift moves it.
+
+It runs once per ⌘↩ (about 60 ms: three rift-cli queries) and exits; nothing stays running.
+"""
+import json, os, subprocess, sys, tomllib
+
+HOME = os.path.expanduser("~")
+RIFT = "/opt/homebrew/bin/rift-cli"
+
+
+def q(*args):
+    return json.loads(subprocess.run([RIFT, "query", *args], capture_output=True, text=True, timeout=2).stdout)
+
+
+def rect(f):
+    return f["origin"]["x"], f["origin"]["y"], f["size"]["width"], f["size"]["height"]
+
+
+def find_selected(node):
+    if not node:
+        return None
+    if node.get("node_type") == "window" and node.get("is_selected"):
+        return node
+    for c in node.get("children") or []:
+        if (hit := find_selected(c)):
+            return hit
+    return None
+
+
+def target():
+    cfg = tomllib.load(open(f"{HOME}/.config/rift/config.toml", "rb"))
+    layout = cfg.get("settings", {}).get("layout", {})
+    gaps = layout.get("gaps", {})
+    inner = gaps.get("inner", {})
+    # the terminal's workspace: its app rule, else the one in front
+    ws_name = next((r.get("workspace") for r in cfg.get("app_rules", [])
+                    if r.get("app_id") == "org.alacritty" and r.get("workspace")), None)
+    workspaces = q("workspaces")
+    ws = next((w for w in workspaces if w["name"] == ws_name), None) or \
+        next(w for w in workspaces if w["is_active"])
+    lay = q("layout", "--workspace-id", str(ws["index"]))
+    if lay.get("mode") != "bsp":
+        return None
+    display = next(d for d in q("displays") if d.get("is_active_context"))
+    scale = display.get("backing_scale", 2.0)
+    if not lay.get("tiled_windows"):
+        o = gaps.get("outer", {})
+        dx, dy, dw, dh = rect(display["frame"])
+        return (dx + o.get("left", 0), dy + o.get("top", 0),
+                dw - o.get("left", 0) - o.get("right", 0), dh - o.get("top", 0) - o.get("bottom", 0)), scale
+    sel = find_selected(lay.get("container_tree"))
+    if not sel or sel.get("is_fullscreen"):
+        return None
+    x, y, w, h = rect(sel["frame"])
+    if w >= h:   # split_by_aspect_ratio: side by side when wide
+        g = inner.get("horizontal", 0); half = (w - g) / 2
+        return (x + half + g, y, half, h), scale
+    g = inner.get("vertical", 0); half = (h - g) / 2
+    return (x, y + half + g, w, half), scale
+
+
+def cell():
+    """Alacritty's cell size in points for the configured font (JetBrainsMono: 0.571 x 1.321 em)."""
+    try:
+        a = tomllib.load(open(f"{HOME}/.config/alacritty/alacritty.toml", "rb"))
+        size = a.get("font", {}).get("size", 14)
+        pad = a.get("window", {}).get("padding", {})
+        return size * 0.5714, size * 1.3214, pad.get("x", 0), pad.get("y", 0)
+    except Exception:
+        return 8.0, 18.5, 10, 10
+
+
+args = sys.argv[1:]
+try:
+    t = target()
+except Exception:
+    t = None
+opts = []
+if t:
+    (x, y, w, h), scale = t
+    cw, ch, px, py = cell()
+    cols = max(20, round((w - 2 * px) / cw))
+    lines = max(5, round((h - 2 * py) / ch))
+    # position is in device pixels; dimensions in cells
+    opts = ["-o", f"window.position={{x={round(x * scale)},y={round(y * scale)}}}",
+            "-o", f"window.dimensions={{columns={cols},lines={lines}}}"]
+
+# Started directly rather than through `open -na` (macOS's app launcher): the window shows ~0.1 s
+# sooner. Its own process, as before, so closing or quitting one terminal never takes the others.
+BIN = "/Applications/Alacritty.app/Contents/MacOS/alacritty"
+if os.access(BIN, os.X_OK):
+    subprocess.Popen([BIN, *opts, *args], cwd=HOME, start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+else:
+    os.execv("/usr/bin/open", ["open", "-na", "Alacritty", "--args", *opts, *args])

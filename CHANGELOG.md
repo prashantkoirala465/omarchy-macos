@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **New terminals open in their tile**: ⌘↩ runs `term-new`, which works out the tile Rift is about
+  to give the window (the selected window split along its longer side, or the whole workspace) and
+  opens Alacritty there at that size, instead of in the centre before Rift moves it. It starts
+  Alacritty directly rather than through `open`, so the window shows about 0.1 s sooner.
 - **Omarchy's Neovim**: LazyVim with Omarchy's omarchy-nvim files, set up by `omarchy-nvim-setup`
   (also run by the installer). Themes ship Omarchy's `neovim.lua` (14 stock themes) or get one
   generated from Omarchy's aether template, and open Neovims switch live. Replaces the NvChad theme
