@@ -44,6 +44,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
   `networkQuality` run.
 - `omarchy-dns`: show or set DNS from the terminal, for every Wi-Fi and Ethernet service.
 
+### Fixed
+- **Wi-Fi panel**: passwords can be typed (the panel takes keyboard focus while a field is open and
+  gives it back on close), joined networks are saved like System Settings saves them, failures say
+  why (wrong password, out of range, timed out), known networks can be forgotten, hidden networks
+  joined from "Other network…", and networks that need a username open Wi-Fi settings. The list
+  rescans every 10 s while the panel is open.
+
 ### Changed
 - **Terminal** is 97% opaque (was 80%), like Omarchy, so the theme's background color is what
   you see instead of a wallpaper tint.

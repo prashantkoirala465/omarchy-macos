@@ -278,7 +278,11 @@ final class NetModel: ObservableObject {
   @Published var prompt: String? = nil          // SSID whose password row is open
   @Published var password = ""
   @Published var reveal = false
-  @Published var status: [String: String] = [:] // SSID → "Connecting…" / "Wrong password"
+  @Published var status: [String: String] = [:] // SSID → "Connecting…" / "Wrong password" / …
+  @Published var otherOpen = false              // the "Other network…" form (hidden networks)
+  @Published var otherSSID = ""
+  @Published var focusField = 0                 // bumped to move the cursor into a just-opened field
+  private var ticks = 0
   @Published var ping = "--"
   @Published var loss = "--"
   @Published var lossBad = false
@@ -301,7 +305,7 @@ final class NetModel: ObservableObject {
     timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.sample() }
     sample()
   }
-  func stop() { timer?.invalidate(); timer = nil; last = nil }
+  func stop() { timer?.invalidate(); timer = nil; last = nil; prompt = nil; otherOpen = false; password = ""; otherSSID = "" }
 
   func refresh() {
     on = WiFi.powerOn; ssid = WiFi.ssid; ip = WiFi.ip; rssi = WiFi.rssi
@@ -329,6 +333,9 @@ final class NetModel: ObservableObject {
     }
   }
   func sample() {
+    // Rescan every 10 s while the panel is open, but not while a password is being typed
+    ticks += 1
+    if ticks % 10 == 0, prompt == nil, !otherOpen { scan() }
     guard let c = Self.counters() else { return }
     let now = Date()
     if let last {
@@ -380,25 +387,111 @@ final class NetModel: ObservableObject {
       return a.rssiValue > b.rssiValue
     }
   }
-  func join(_ n: CWNetwork, password: String?) {
-    let s = n.ssid ?? ""
+  /// Whether joining needs a username and certificates (802.1X), which only System Settings handles.
+  static func isEnterprise(_ n: CWNetwork) -> Bool {
+    let personal: [CWSecurity] = [.none, .WEP, .wpaPersonal, .wpaPersonalMixed, .wpa2Personal, .personal,
+                                  .wpa3Personal, .wpa3Transition, .OWE, .oweTransition]
+    if personal.contains(where: { n.supportsSecurity($0) }) { return false }
+    return [.dynamicWEP, .wpaEnterprise, .wpaEnterpriseMixed, .wpa2Enterprise, .enterprise, .wpa3Enterprise]
+      .contains { n.supportsSecurity($0) }
+  }
+
+  func openPrompt(_ s: String) {
+    otherOpen = false
+    prompt = prompt == s ? nil : s
+    password = ""; reveal = false
+    if prompt != nil { status[s] = nil; grabKeyboard() }
+  }
+  func openOther() {
+    prompt = nil
+    otherOpen.toggle(); otherSSID = ""; password = ""
+    if otherOpen { grabKeyboard() }
+  }
+  private func grabKeyboard() {
+    PanelController.shared.takeKeyboard()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { self.focusField += 1 }
+  }
+
+  /// Joins through networksetup, as System Settings does: the network and its password are saved,
+  /// so macOS rejoins it later. (CoreWLAN's associate joins for this session only.) A known network
+  /// joins with its saved password; if that fails, the password row opens.
+  func join(_ s: String, password: String?) {
+    guard !s.isEmpty else { return }
     status[s] = "Connecting…"
+    let dev = WiFi.iface?.interfaceName ?? "en0"
+    let known = self.known.contains(s)
     DispatchQueue.global().async {
-      do {
-        try WiFi.iface?.associate(to: n, password: password)
-        DispatchQueue.main.async { self.status[s] = nil; self.prompt = nil; self.password = ""; self.refresh() }
-      } catch {
-        DispatchQueue.main.async { self.status[s] = password == nil ? "Failed" : "Wrong password" }
+      var args = ["-setairportnetwork", dev, s]
+      if let pw = password, !pw.isEmpty { args.append(pw) }
+      let out = Self.networksetup(args)
+      let result = Self.joinResult(out, withPassword: password != nil)
+      DispatchQueue.main.async {
+        if let err = result {
+          self.status[s] = err
+          if password == nil && known && err != "Out of range" { self.openPrompt(s); self.status[s] = "Enter the password again" }
+        } else {
+          self.status[s] = nil; self.prompt = nil; self.otherOpen = false; self.password = ""
+          self.refresh()
+          DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.refresh() }   // IP arrives a moment later
+        }
       }
     }
   }
+
+  /// nil when networksetup joined; otherwise a short reason for the row.
+  static func joinResult(_ out: String, withPassword: Bool) -> String? {
+    let o = out.trimmingCharacters(in: .whitespacesAndNewlines)
+    if o.isEmpty { return nil }
+    if o.contains("Could not find network") { return "Out of range" }
+    let code = o.range(of: #"-\d{4}"#, options: .regularExpression).map { String(o[$0]) } ?? ""
+    switch code {
+    case "-3924", "-3912", "-3911": return withPassword ? "Wrong password" : "Needs a password"
+    case "-3905", "-3925": return "Timed out"
+    default: return code.isEmpty ? "Couldn't connect" : "Couldn't connect (\(code))"
+    }
+  }
+
+  /// networksetup's output, stdout and stderr together (it reports failures as text, exit code 0).
+  /// The password is an argument, as networksetup takes no other way: it's visible to `ps` for the
+  /// second the join takes, like `networksetup` typed in a terminal.
+  static func networksetup(_ args: [String]) -> String {
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: "/usr/sbin/networksetup")
+    p.arguments = args
+    let pipe = Pipe()
+    p.standardOutput = pipe; p.standardError = pipe
+    do { try p.run() } catch { return "Error: \(error.localizedDescription)" }
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    p.waitUntilExit()
+    return String(decoding: data, as: UTF8.self)
+  }
+
   func disconnect() { WiFi.iface?.disassociate(); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.refresh() } }
+
+  /// Removes a saved network. Changing the saved list needs an administrator, so macOS asks for
+  /// your password, as System Settings does.
+  func forget(_ s: String) {
+    status[s] = "Forgetting…"
+    let dev = WiFi.iface?.interfaceName ?? "en0"
+    let quoted = { (v: String) in "\"" + v.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
+    let src = "do shell script \"/usr/sbin/networksetup -removepreferredwirelessnetwork \" & quoted form of \(quoted(dev)) & \" \" & quoted form of \(quoted(s)) with administrator privileges"
+    DispatchQueue.global().async {
+      var err: NSDictionary?
+      NSAppleScript(source: src)?.executeAndReturnError(&err)
+      DispatchQueue.main.async {
+        self.status[s] = err == nil ? nil : ((err?[NSAppleScript.errorNumber] as? Int) == -128 ? nil : "Couldn't forget")
+        if err == nil, s == self.ssid { self.disconnect() } else { self.refresh() }
+      }
+    }
+  }
 }
 
 let netPhrases = ["Wiring bits", "Handling packets", "Sorting frames", "Hauling bytes", "Routing crumbs", "Counting collisions", "Bending light"]
 
 struct NetworkPanel: View {
   @ObservedObject var m: NetModel
+  @FocusState private var focus: Field?
+  enum Field { case password, ssid }
   func strengthGlyph(_ rssi: Int) -> UInt32 {
     let s = max(0, min(100, 2 * (rssi + 100)))
     let icons: [UInt32] = [0xF092F, 0xF091F, 0xF0922, 0xF0925, 0xF0928]
@@ -475,6 +568,7 @@ struct NetworkPanel: View {
             Text(m.ssid == nil ? "Network names need Location access for BarPanel" : "No networks found")
               .font(T.font(11)).foregroundStyle(T.darker(1.5))
           }
+          otherRow.padding(.top, px(4))
         }
       }
       .frame(maxHeight: px(252))
@@ -486,42 +580,90 @@ struct NetworkPanel: View {
     let s = n.ssid ?? "Hidden"
     let current = n.ssid == m.ssid && connected
     let secure = !n.supportsSecurity(.none)
+    let enterprise = NetModel.isEnterprise(n)
+    let known = m.known.contains(s)
     let st = m.status[s]
-    let failed = st == "Wrong password" || st == "Failed"
+    let failed = st != nil && st != "Connecting…" && st != "Forgetting…"
     let color: Color = failed ? T.urgent : (current || st != nil ? T.fg : T.darker(1.5))
     VStack(spacing: px(6)) {
       ORow(current: current, vPad: 6, hPad: 10, action: {
         if current { m.disconnect() }
-        else if secure && !m.known.contains(s) { m.prompt = m.prompt == s ? nil : s; m.password = "" }
-        else { m.join(n, password: nil) }
+        else if enterprise && !known { openWifiSettings() }
+        else if secure && !known { m.openPrompt(s) }
+        else { m.join(s, password: nil) }
       }) {
         Glyph(strengthGlyph(n.rssiValue), size: 14, color: color)
         VStack(alignment: .leading, spacing: px(1)) {
           Text(s).font(T.font(12)).foregroundStyle(T.fg).lineLimit(1)
-          if let line = current ? "Connected" : st {
+          if let line = st ?? (current ? "Connected" : (enterprise && !known ? "Needs a username · opens Settings" : nil)) {
             Text(line).font(T.font(10)).foregroundStyle(failed ? T.urgent : color)
           }
         }
         .padding(.leading, px(10))
         Spacer(minLength: 0)
+        if known {
+          OIconButton(icon: 0xF01B4, size: 12, help: "Forget this network") { m.forget(s) }
+        }
         if secure { Glyph(0xF033E, size: 13, color: T.dim).frame(width: px(22)) }
       }
       if m.prompt == s && !current {
-        HStack(spacing: px(2)) {
-          Group {
-            if m.reveal { TextField("Passphrase", text: $m.password) } else { SecureField("Passphrase", text: $m.password) }
-          }
+        passwordField { m.join(s, password: m.password) } cancel: { m.prompt = nil }
+          .padding(.horizontal, px(10))
+      }
+    }
+  }
+
+  /// The "Other network…" row: join a hidden network by its name.
+  @ViewBuilder var otherRow: some View {
+    let s = m.otherSSID.trimmingCharacters(in: .whitespaces)
+    let st = s.isEmpty ? nil : m.status[s]
+    VStack(alignment: .leading, spacing: px(6)) {
+      ORow(current: false, vPad: 6, hPad: 10, action: { m.openOther() }) {
+        Glyph(0xF0415, size: 14, color: T.darker(1.5))   // nf-md-plus
+        Text("Other network…").font(T.font(12)).foregroundStyle(T.darker(1.5)).padding(.leading, px(10))
+        Spacer(minLength: 0)
+      }
+      if m.otherOpen {
+        TextField("Network name", text: $m.otherSSID)
           .textFieldStyle(.plain).font(T.font(12))
           .padding(.horizontal, px(8)).frame(height: px(28))
           .overlay(Rectangle().strokeBorder(T.fg.opacity(0.4), lineWidth: 1))
-          .onSubmit { m.join(n, password: m.password) }
-          OIconButton(icon: m.reveal ? 0xF0209 : 0xF0208) { m.reveal.toggle() }
-          OIconButton(icon: 0xF012C, help: "Connect") { m.join(n, password: m.password) }
-          OIconButton(icon: 0x2715, size: 11, help: "Cancel") { m.prompt = nil }
+          .focused($focus, equals: .ssid)
+          .onSubmit { focus = .password }
+          .padding(.horizontal, px(10))
+        passwordField(placeholder: "Password (empty if open)") { m.join(s, password: m.password.isEmpty ? nil : m.password) }
+          cancel: { m.otherOpen = false }
+          .padding(.horizontal, px(10))
+        if let st {
+          Text(st).font(T.font(10)).foregroundStyle(st == "Connecting…" ? T.fg : T.urgent).padding(.horizontal, px(10))
         }
-        .padding(.horizontal, px(10))
       }
     }
+    .onChange(of: m.focusField) { _ in if m.otherOpen { focus = .ssid } }
+  }
+
+  func passwordField(placeholder: String = "Password", join: @escaping () -> Void, cancel: @escaping () -> Void) -> some View {
+    HStack(spacing: px(2)) {
+      Group {
+        if m.reveal { TextField(placeholder, text: $m.password) } else { SecureField(placeholder, text: $m.password) }
+      }
+      .textFieldStyle(.plain).font(T.font(12))
+      .padding(.horizontal, px(8)).frame(height: px(28))
+      .overlay(Rectangle().strokeBorder(T.fg.opacity(0.4), lineWidth: 1))
+      .focused($focus, equals: .password)
+      .onSubmit(join)
+      OIconButton(icon: m.reveal ? 0xF0209 : 0xF0208, help: m.reveal ? "Hide password" : "Show password") {
+        m.reveal.toggle(); focus = .password
+      }
+      OIconButton(icon: 0xF012C, help: "Connect", action: join)
+      OIconButton(icon: 0x2715, size: 11, help: "Cancel", action: cancel)
+    }
+    .onChange(of: m.focusField) { _ in if m.prompt != nil { focus = .password } }
+  }
+
+  func openWifiSettings() {
+    PanelController.shared.close()
+    NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.wifi-settings-extension")!)
   }
 }
 

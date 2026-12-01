@@ -41,6 +41,7 @@ extension NetModel {
     if p == "Custom" {
       customOpen.toggle()
       if customOpen && dns == "Custom" { customText = dnsServers }
+      if customOpen { PanelController.shared.takeKeyboard() }   // so the field takes typing at once
       return
     }
     customOpen = false

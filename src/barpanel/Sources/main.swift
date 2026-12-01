@@ -127,6 +127,19 @@ final class PanelController {
   private var lastClosed: (String, Date)?
   private var monitors: [Any] = []
   private var scrollAccum: CGFloat = 0
+  private var previousApp: NSRunningApplication?   // app to hand focus back to (see takeKeyboard)
+
+  /// Panels open without activating BarPanel, so the app underneath keeps focus. A password field
+  /// can't take keystrokes that way (macOS sends secure input only to the active app), so a panel
+  /// that needs typing calls this: BarPanel comes forward, and closing the panel gives focus back.
+  func takeKeyboard() {
+    guard let w = window else { return }
+    if !NSApp.isActive {
+      previousApp = NSWorkspace.shared.frontmostApplication
+      NSApp.activate(ignoringOtherApps: true)
+    }
+    w.makeKey()
+  }
 
   let barHeight: CGFloat = 28
   var centers: [String: CGFloat] = [:]   // bar item x-centers, cached (querying costs ~80ms)
@@ -290,6 +303,8 @@ final class PanelController {
     if outside, let c = current { lastClosed = (c, Date()) }
     if let c = current, let item = items[c] { bar(["--set", item, "background.drawing=off"]) }
     removeMonitors()
+    // Give focus back after typing in a panel, unless a click elsewhere already chose the next app
+    if let p = previousApp { previousApp = nil; if !outside && NSApp.isActive { p.activate() } }
     current = nil
     window = nil
     host = nil
