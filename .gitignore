@@ -4,3 +4,4 @@ build/
 *.log
 .build/
 xcuserdata/
+tools/screenshots/raw/

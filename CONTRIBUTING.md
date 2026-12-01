@@ -1,9 +1,8 @@
 # Contributing
 
-Thanks for wanting to help! omarchy-macos is **my opinionated daily-driver setup**, so the defaults
-(workspaces, app routing, shortcuts) follow how I work. Fixes and improvements that make it better
-for everyone are very welcome. For big changes to the defaults, please open an issue first so we
-can talk it through.
+Thanks for wanting to help! omarchy-macos has **opinionated defaults** (workspaces, app routing,
+shortcuts) modelled on Omarchy. Fixes and improvements that make it better for everyone are very
+welcome. For big changes to the defaults, please open an issue first so we can talk it through.
 
 ## Good first contributions
 - Bug fixes: something doesn't install, render or behave like Omarchy
@@ -56,6 +55,14 @@ line in a comment, as the existing code does.
 
 **Privacy.** Never commit personal data: names, emails, Wi-Fi names, device names, paths with your
 username, tokens. Use `$HOME`, and `__HOME__` in LaunchAgent templates.
+
+## Screenshots
+
+The images in `docs/images/` are made by [tools/screenshots](tools/screenshots), which stages a
+demo desktop, turns on BarPanel's demo mode (sample Wi-Fi networks and IP, device names without
+their owner's name) and captures every panel, the launcher and each theme. Use it, or
+`barpanel demo on`, for screenshots in pull requests, so your own network and device names stay out
+of them. Check every image before committing it.
 
 ## Pull requests
 1. Fork, then branch from `main` (`fix/bar-clipping`, `feat/new-panel`).

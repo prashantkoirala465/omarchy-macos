@@ -25,7 +25,7 @@
    ```sh
    ~/.local/share/omarchy-macos/install.sh
    ```
-4. **Answer the questions** (the defaults are what I use):
+4. **Answer the questions** (the defaults are recommended):
    - *Hand ⌘Space to OmaCast?* Turns off Spotlight's ⌘Space shortcut so the launcher can have it.
    - *Auto-hide the menu bar and Dock?* The top bar replaces the menu bar, and Spaces stop
      rearranging themselves, which tiling depends on. The Dock never slides out, and is emptied
@@ -65,7 +65,7 @@ macOS asks the first time each part needs something. You can also grant them up 
 |---|---|---|
 | Accessibility | **Rift** (moving windows, keybinds) | **required** |
 | Accessibility | **OmaCast** (pasting from clipboard history and emoji) | recommended |
-| Location | **BarPanel** (weather, Wi-Fi network names) | optional |
+| Location | **BarPanel** (Wi-Fi network names) | optional |
 | Automation | **BarPanel** → System Events (dark mode, restart/shut down), Music/Spotify | asked when used |
 | Screen Recording | **SketchyBar** (only to mirror other apps' menu-bar icons in the tray) | optional |
 

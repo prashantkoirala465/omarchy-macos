@@ -7,5 +7,6 @@
 - [OmaCast](omacast.md): the launcher, clipboard history, notes, currency
 - [Customizing](customizing.md): workspaces, app routing, bar, tray, borders
 - [AI agent skills](agents.md)
+- [FAQ](faq.md): SIP, animations, supported Macs, permissions, privacy
 - [Troubleshooting](troubleshooting.md)
 - [Uninstall](uninstall.md)

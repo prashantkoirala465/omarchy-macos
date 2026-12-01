@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Shell syntax
         run: |
-          for f in install.sh bin/omarchy-macos bin/omarchy-dns bin/theme-setup-chrome bin/omarchy-nvim-setup install/*.sh config/omarchy-macos/*.zsh config/sketchybar/sketchybarrc config/sketchybar/plugins/*.sh; do
+          for f in install.sh bin/omarchy-macos bin/omarchy-dns bin/theme-setup-chrome bin/omarchy-nvim-setup install/*.sh config/omarchy-macos/*.zsh config/sketchybar/sketchybarrc config/sketchybar/plugins/*.sh tools/screenshots/*.zsh; do
             zsh -n "$f" || exit 1
           done
           for f in bin/rift-ws bin/rift-fullscreen share/theme/*; do
@@ -21,7 +21,7 @@ jobs:
           done
       - name: Python syntax
         run: |
-          python3 -m py_compile bin/agent-usage
+          python3 -m py_compile bin/agent-usage bin/term-new
           python3 - <<'PY'
           import ast, pathlib
           for f in ["bin/theme", "bin/rift-autoback"]:

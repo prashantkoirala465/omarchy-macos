@@ -45,7 +45,8 @@ How the pieces fit together, and where each one lives once installed.
 - **Source:** [src/barpanel](../src/barpanel). Built to `~/Applications/BarPanel.app`, run by the
   `local.barpanel` LaunchAgent.
 - Draws every panel with Omarchy's metrics (from `shell/Ui/*.qml`): calendar, audio, network,
-  Bluetooth, power, display, weather, media, agents and the theme picker.
+  Bluetooth, power, display, media, agents and the theme picker. (A weather panel exists in the
+  source but has no bar item yet.)
 - Reads the palette from `~/.local/state/theme/palette.json`.
 - **IPC:** `bp <command>` is a ~30 KB C client that posts a distributed notification, used for
   instant clicks. `barpanel <command>` does the same with more commands, e.g. `kbd +` for the

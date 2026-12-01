@@ -189,6 +189,31 @@ enum Audio {
   }
 }
 
+// MARK: - Demo mode (screenshots)
+//
+// `barpanel demo on` makes the panels show sample data instead of things that identify you or
+// your neighbours: made-up Wi-Fi networks and IP, device names without their owner's name
+// ("Someone's AirPods" → "AirPods"), and a sample city's weather. `barpanel demo off` ends it.
+enum Demo {
+  static let flag = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/state/barpanel/demo")
+  static var on: Bool { FileManager.default.fileExists(atPath: flag.path) }
+  static func name(_ n: String) -> String {
+    on ? n.replacingOccurrences(of: #"^.+['’]s\s+"#, with: "", options: .regularExpression) : n
+  }
+  static let ssid = "Home"
+  static let networks: [NetInfo] = [
+    NetInfo(ssid: "Home", rssiValue: -46, secure: true, enterprise: false),
+    NetInfo(ssid: "Studio 5G", rssiValue: -58, secure: true, enterprise: false),
+    NetInfo(ssid: "Café Guest", rssiValue: -66, secure: false, enterprise: false),
+    NetInfo(ssid: "Office", rssiValue: -72, secure: true, enterprise: true),
+    NetInfo(ssid: "Library", rssiValue: -81, secure: true, enterprise: false),
+  ]
+  static let known: Set<String> = ["Home", "Studio 5G"]
+}
+
+/// One network in the Wi-Fi list (from a CoreWLAN scan, or Demo).
+struct NetInfo: Hashable { let ssid: String?; let rssiValue: Int; let secure: Bool; let enterprise: Bool }
+
 // MARK: - Wi-Fi
 
 enum WiFi {

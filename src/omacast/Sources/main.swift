@@ -8,7 +8,8 @@ import SwiftUI
 let note = Notification.Name("local.omacast.command")
 let args = CommandLine.arguments.dropFirst()
 if let cmd = args.first {
-  DistributedNotificationCenter.default().postNotificationName(note, object: cmd, userInfo: nil, deliverImmediately: true)
+  let object = cmd == "query" ? "query " + args.dropFirst().joined(separator: " ") : cmd
+  DistributedNotificationCenter.default().postNotificationName(note, object: object, userInfo: nil, deliverImmediately: true)
   exit(0)
 }
 
@@ -44,6 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       return self.model.handle(e) ? nil : e
     }
     DistributedNotificationCenter.default().addObserver(forName: note, object: nil, queue: .main) { [weak self] n in
+      // `omacast query <text>`: open with that search typed (scripts, demos, screenshots)
+      if let c = n.object as? String, c.hasPrefix("query ") {
+        self?.show(); self?.model.setQuery(String(c.dropFirst(6))); return
+      }
       switch n.object as? String {
       case "toggle": self?.toggle()
       case "show": self?.show()

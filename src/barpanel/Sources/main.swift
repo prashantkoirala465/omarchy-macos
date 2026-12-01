@@ -53,6 +53,16 @@ if args.first == "volume-icon" {
   else if v >= 0.67 { cp = 0xF028 } else if v >= 0.34 { cp = 0xF027 } else { cp = 0xF026 }
   print(G(cp)); exit(0)
 }
+if args.first == "demo" {
+  // Sample data in the panels, for screenshots (see Demo in System.swift)
+  let on = args.count > 1 ? args[1] == "on" : !Demo.on
+  if on {
+    try? FileManager.default.createDirectory(at: Demo.flag.deletingLastPathComponent(), withIntermediateDirectories: true)
+    FileManager.default.createFile(atPath: Demo.flag.path, contents: nil)
+  } else { try? FileManager.default.removeItem(at: Demo.flag) }
+  DistributedNotificationCenter.default().postNotificationName(kCommand, object: "demo-changed", userInfo: nil, deliverImmediately: true)
+  print("demo \(on ? "on" : "off")"); exit(0)
+}
 if args.first != "--server" {
   guard !args.isEmpty else {
     print("usage: barpanel toggle <clock|audio|network|bluetooth|power|display|weather|media|agents|themes> | close | refresh | night | awake | volume ±N | brightness ±")

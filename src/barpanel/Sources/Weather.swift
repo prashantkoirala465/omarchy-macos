@@ -42,6 +42,7 @@ final class Weather: NSObject, ObservableObject, CLLocationManagerDelegate {
                                    longitude: (l.coordinate.longitude * 100).rounded() / 100)
     CLGeocoder().reverseGeocodeLocation(l) { [weak self] p, _ in
       DispatchQueue.main.async {
+        if Demo.on { return }
         if let p = p?.first { self?.place = [p.locality, p.country].compactMap { $0 }.joined(separator: ", ") }
       }
     }
@@ -52,6 +53,7 @@ final class Weather: NSObject, ObservableObject, CLLocationManagerDelegate {
   }
 
   func refresh() {
+    if Demo.on { coord = CLLocationCoordinate2D(latitude: 38.72, longitude: -9.14); place = "Lisbon, Portugal" }
     guard let c = coord else { lm.requestLocation(); return }
     var u = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
     u.queryItems = [

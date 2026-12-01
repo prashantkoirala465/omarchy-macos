@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Screenshots** of the desktop, every panel, the launcher and all 26 themes in the README and a
+  themes gallery, with the tooling that makes them (`tools/screenshots`).
+- **Demo mode** for screenshots: `barpanel demo on` shows sample Wi-Fi networks and IP, device names
+  without their owner's name, and a sample city's weather.
+- `omacast query <text>` opens the launcher with a search typed in.
+- **FAQ** (`docs/faq.md`): SIP, animations, supported Macs, permissions, privacy.
 - **New terminals open in their tile**: ⌘↩ runs `term-new`, which works out the tile Rift is about
   to give the window (the selected window split along its longer side, or the whole workspace) and
   opens Alacritty there at that size, instead of in the centre before Rift moves it. It starts

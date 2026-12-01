@@ -221,7 +221,7 @@ struct AudioPanel: View {
     return 0xF036C
   }
   func clean(_ n: String) -> String {
-    n.replacingOccurrences(of: "MacBook Air ", with: "").replacingOccurrences(of: "MacBook Pro ", with: "")
+    Demo.name(n).replacingOccurrences(of: "MacBook Air ", with: "").replacingOccurrences(of: "MacBook Pro ", with: "")
   }
 
   var body: some View {
@@ -272,7 +272,7 @@ final class NetModel: ObservableObject {
   @Published var ip = WiFi.ip
   @Published var router: String? = nil
   @Published var rssi = WiFi.rssi
-  @Published var networks: [CWNetwork] = []
+  @Published var networks: [NetInfo] = []
   @Published var known: Set<String> = []
   @Published var scanning = false
   @Published var prompt: String? = nil          // SSID whose password row is open
@@ -311,6 +311,11 @@ final class NetModel: ObservableObject {
     on = WiFi.powerOn; ssid = WiFi.ssid; ip = WiFi.ip; rssi = WiFi.rssi
     loadDns()
     known = Set((WiFi.iface?.configuration()?.networkProfiles.array as? [CWNetworkProfile] ?? []).compactMap { $0.ssid })
+    if Demo.on {
+      on = true; ssid = Demo.ssid; ip = "192.168.1.42"; rssi = -46; router = "192.168.1.1"
+      known = Demo.known; networks = Demo.networks; ping = "3 ms"; loss = "0%"; lossBad = false
+      return
+    }
     DispatchQueue.global().async {
       let r = WiFi.router
       DispatchQueue.main.async { self.router = r; self.measurePing() }
@@ -318,7 +323,7 @@ final class NetModel: ObservableObject {
     scan()
   }
   func measurePing() {
-    guard let gw = router else { return }
+    guard !Demo.on, let gw = router else { return }
     DispatchQueue.global().async {
       let out = run("/sbin/ping", ["-c", "3", "-i", "0.3", "-t", "3", "-q", gw])
       var p = "Timeout", l = "--"
@@ -371,14 +376,17 @@ final class NetModel: ObservableObject {
     guard on, !scanning else { return }
     scanning = true
     DispatchQueue.global().async {
+      if Demo.on { DispatchQueue.main.async { self.networks = Demo.networks; self.scanning = false }; return }
       let nets = (try? WiFi.iface?.scanForNetworks(withSSID: nil)) ?? []
       var best: [String: CWNetwork] = [:]
       for n in nets { guard let s = n.ssid, !s.isEmpty else { continue }
         if (best[s]?.rssiValue ?? -999) < n.rssiValue { best[s] = n } }
-      DispatchQueue.main.async { self.networks = Array(best.values); self.scanning = false }
+      let list = best.values.map { NetInfo(ssid: $0.ssid, rssiValue: $0.rssiValue, secure: !$0.supportsSecurity(.none),
+                                           enterprise: Self.isEnterprise($0)) }
+      DispatchQueue.main.async { self.networks = list; self.scanning = false }
     }
   }
-  var sorted: [CWNetwork] {
+  var sorted: [NetInfo] {
     networks.sorted { a, b in
       let ac = a.ssid == ssid, bc = b.ssid == ssid
       if ac != bc { return ac }
@@ -576,11 +584,11 @@ struct NetworkPanel: View {
     }
   }
 
-  @ViewBuilder func row(_ n: CWNetwork) -> some View {
+  @ViewBuilder func row(_ n: NetInfo) -> some View {
     let s = n.ssid ?? "Hidden"
     let current = n.ssid == m.ssid && connected
-    let secure = !n.supportsSecurity(.none)
-    let enterprise = NetModel.isEnterprise(n)
+    let secure = n.secure
+    let enterprise = n.enterprise
     let known = m.known.contains(s)
     let st = m.status[s]
     let failed = st != nil && st != "Connecting…" && st != "Forgetting…"
@@ -733,7 +741,7 @@ struct BluetoothPanel: View {
     return ORow(current: isOn, vPad: 6, hPad: 10, action: { m.toggle(d) }) {
       Glyph(isOn ? 0xF00B1 : 0xF00AF, size: 16, color: isOn || m.busy[d.addressString ?? ""] != nil ? T.fg : T.darker(1.5))
       VStack(alignment: .leading, spacing: px(1)) {
-        Text(d.name ?? "Device").font(T.font(12)).lineLimit(1)
+        Text(Demo.name(d.name ?? "Device")).font(T.font(12)).lineLimit(1)
         if let st { Text(st).font(T.font(10)).foregroundStyle(isOn ? T.fg : T.darker(1.5)) }
       }
       .padding(.leading, px(10))
