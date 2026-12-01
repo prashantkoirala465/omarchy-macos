@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 - **Screenshots** of the desktop, every panel, the launcher and all 26 themes in the README and a
   themes gallery, with the tooling that makes them (`tools/screenshots`).
@@ -118,5 +120,6 @@ First public version of my setup.
 - **Window borders:** JankyBorders built from source with a fix for borders lingering in Mission
   Control on macOS 27, using Omarchy's per-theme colors.
 
-[Unreleased]: https://github.com/prashantkoirala465/omarchy-macos/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/prashantkoirala465/omarchy-macos/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/prashantkoirala465/omarchy-macos/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/prashantkoirala465/omarchy-macos/releases/tag/v0.1.0
