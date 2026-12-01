@@ -9,7 +9,7 @@ jobs:
   lint:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Shell syntax
         run: |
           for f in install.sh bin/omarchy-macos bin/omarchy-dns bin/theme-setup-chrome bin/omarchy-nvim-setup install/*.sh config/omarchy-macos/*.zsh config/sketchybar/sketchybarrc config/sketchybar/plugins/*.sh tools/screenshots/*.zsh; do
@@ -48,7 +48,7 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build BarPanel
         run: zsh src/barpanel/build.sh
       - name: Build OmaCast
