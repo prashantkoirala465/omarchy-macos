@@ -54,7 +54,7 @@ jobs:
           cp /tmp/barpanel_*.log /tmp/omacast_*.log out/ 2>/dev/null || true
           ls -la out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: install-${{ matrix.os }}
