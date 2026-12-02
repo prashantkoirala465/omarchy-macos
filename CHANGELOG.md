@@ -7,6 +7,10 @@ and the project uses [Semantic Versioning](https://semver.org/); see
 ## [Unreleased]
 
 ### Fixed
+- **The bar lines up with the notch.** On a notched MacBook the bar is now as tall as the notch
+  (32 px instead of 28), the clock sits right-aligned against its left edge instead of hiding behind
+  it, the weather and night-light icons sit on its right, and BarPanel's panels open flush below
+  it. Displays without a notch are unchanged.
 - **`theme set` takes 0.2 seconds instead of up to 10.** It no longer waits for JankyBorders to
   repaint every window, for macOS to switch light/dark mode (now skipped when it already matches),
   or for the wallpaper, which is set in the background (the newest theme's always lands last).

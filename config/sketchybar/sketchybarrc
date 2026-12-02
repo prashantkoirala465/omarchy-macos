@@ -9,10 +9,20 @@ PLUGIN_DIR="$CONFIG_DIR/plugins"
 BP="$HOME/.local/bin/bp"
 H=28; ICON=14; BODY=13; SLOT=29; WS=24
 
+# Notch (MacBook Air/Pro 2021+): the bar must be exactly as tall as the notch and the centre
+# items must not sit behind it. Reads the built-in screen's safe area; 0 0 when there is no notch.
+read NOTCH_H NOTCH_W <<< "$(osascript -l JavaScript -e '
+  ObjC.import("AppKit"); var r = "0 0";
+  var a = $.NSScreen.screens; for (var i = 0; i < a.count; i++) { var s = a.objectAtIndex(i);
+    var t = s.safeAreaInsets.top; if (t > 0) { r = Math.round(t) + " " + Math.round(s.frame.size.width - s.auxiliaryTopLeftArea.size.width - s.auxiliaryTopRightArea.size.width); break } }
+  r' 2>/dev/null)"
+: ${NOTCH_H:=0} ${NOTCH_W:=0}
+
 # Opaque: Omarchy's default is a clear bar over the wallpaper, but on macOS the hidden
 # menu bar would show through it when the mouse reaches the top edge.
 sketchybar --bar position=top height=$H color=$BG corner_radius=0 margin=0 y_offset=0 \
-                 padding_left=6 padding_right=6 shadow=off topmost=on sticky=on font_smoothing=on
+                 padding_left=6 padding_right=6 shadow=off topmost=on sticky=on font_smoothing=on \
+                 notch_display_height=$NOTCH_H notch_width=$NOTCH_W
 
 # No hover fills. The background is Omarchy's open-panel mark: a 2px accent line
 # 2px above the bar's bottom edge, shown by BarPanel while the item's panel is open.
@@ -64,6 +74,17 @@ sketchybar --add item weather center \
                          script="$PLUGIN_DIR/weather.sh" \
                          click_script='case $BUTTON in right) '"$BP"' weather status ;; other) '"$BP"' weather refresh ;; *) '"$BP"' toggle weather ;; esac' \
            --subscribe weather mouse.entered mouse.exited
+
+# On a notched display the centre group would sit behind the notch: put the clock on its left
+# (right-aligned, hugging the notch), keep the hover icons on its right, and balance the two sides
+# with a gap the width of the notch (+8 px each side: the notch is rounded) plus an invisible filler, so the notch stays centred.
+if (( NOTCH_W > 0 )); then
+  CLOCK_W=230   # fits the longest clock format
+  sketchybar --add item notch.gap center --set notch.gap width=$(( NOTCH_W + 16 )) icon.drawing=off label.drawing=off \
+             --add item notch.fill center --set notch.fill icon.drawing=off label.drawing=off width=$(( CLOCK_W - 2 * (SLOT - 6) )) \
+             --set clock label.width=$CLOCK_W label.align=right \
+             --reorder clock notch.gap weather ind.night notch.fill
+fi
 
 # ================= RIGHT: bluetooth, audio, network, monitor, power (added right-to-left) =================
 sketchybar --add item battery right \

@@ -263,7 +263,7 @@ final class PanelController {
     } else {
       x = anchorX - size.width / 2
       x = max(s.frame.minX + 4, min(s.frame.maxX - size.width - 4, x))
-      y = s.frame.maxY - barHeight - gap + 14 - size.height   // +14: shadow padding
+      y = s.frame.maxY - max(barHeight, s.safeAreaInsets.top) - gap + 14 - size.height   // +14: shadow padding; safeAreaInsets.top = notch height, the bar grows to match it
     }
     w.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
     w.invalidateShadow()
